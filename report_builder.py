@@ -1,0 +1,218 @@
+"""
+生成 Markdown 分析报告 (reports/latest_report.md) 与静态网页看板 (docs/index.html)
+"""
+
+from __future__ import annotations
+
+import html
+from typing import Any
+
+
+def _fmt_odds(arr: list[float] | None, dec: int = 2) -> str:
+    if not arr:
+        return "—"
+    return " / ".join(f"{x:.{dec}f}" for x in arr)
+
+
+def _fmt_pcts(arr: list[float] | None) -> str:
+    if not arr:
+        return "—"
+    return " / ".join(f"{x*100:.1f}%" for x in arr)
+
+
+def _fmt_deltas(arr: list[float] | None, dec: int = 2) -> str:
+    if not arr:
+        return "无变化"
+    return " / ".join(f"{x:+.{dec}f}" for x in arr)
+
+
+def build_markdown_report(run_time_bj: str, analyses: list[dict], warnings: list[str] | None = None) -> str:
+    lines = [
+        f"# 平博 vs 竞彩 四玩法水位与风险概率分析报告",
+        f"",
+        f"- **采集时间（北京时间）**：{run_time_bj}",
+        f"- **覆盖场次**：{len(analyses)} 场（成功匹配平博 {sum(1 for a in analyses if a['matched_pinnacle'])} 场）",
+    ]
+    if warnings:
+        lines.append(f"- **采集提示**：{'；'.join(warnings)}")
+    lines.append("")
+    lines.append("## 风险总览")
+    lines.append("")
+    lines.append("| 编号 | 联赛 | 对阵 | 开球 | 风险评级 | 平博热门/非热门概率 | 1X2 内外盘核心信号 |")
+    lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+    for a in analyses:
+        r = a["risk"]
+        fav_txt = f"{r['favorite']} {r['favorite_prob']:.1f}% / 冷{r['upset_risk_prob']:.1f}%" if r.get("favorite") else "缺平博"
+        sig = "；".join(a["1x2"]["signals"][:2]) if a["1x2"]["signals"] else "正常波动"
+        lines.append(
+            f"| {a['match_num']} | {a['league']} | {a['home']} vs {a['away']} | {a['kickoff_str']} | "
+            f"**{r['risk_level']} ({r['risk_score']})** | {fav_txt} | {sig} |"
+        )
+    lines.append("")
+
+    for a in analyses:
+        r = a["risk"]
+        a1 = a["1x2"]
+        ah = a["handicap"]
+        tot = a["totals"]
+        cs = a["correct_score"]
+        lines.append(f"---")
+        lines.append(f"### {a['match_num']} {a['league']} · {a['home']} vs {a['away']}（{a['kickoff_str']}）")
+        if a["matched_pinnacle"]:
+            lines.append(f"> 平博匹配：`{a['pinnacle_league']}` · `{a['pinnacle_teams']}` | 风险：**{r['risk_level']} ({r['risk_score']}分)**")
+        else:
+            lines.append(f"> 平博暂未匹配（仅展示竞彩水位） | 风险：**{r['risk_level']}**")
+        lines.append("")
+        lines.append(f"1. **胜平负 (1X2)**")
+        lines.append(f"   - 竞彩赔率：`{_fmt_odds(a1['jc_odds'], 2)}`（较初盘 `{_fmt_deltas(a1['jc_delta_init'], 2)}`）")
+        lines.append(f"   - 平博赔率：`{_fmt_odds(a1['pin_odds'], 3)}`（较初盘 `{_fmt_deltas(a1['pin_delta_init'], 3)}`） | 公平概率：`{_fmt_pcts(a1['pin_fair_probs'])}`")
+        if a1["jc_item_payouts"]:
+            lines.append(f"   - 竞彩单项返还率：`{_fmt_pcts(a1['jc_item_payouts'])}`")
+        if a1["signals"]:
+            lines.append(f"   - 信号：{'；'.join(a1['signals'])}")
+
+        lines.append(f"2. **让球盘 (Handicap)**")
+        lines.append(f"   - 竞彩让球({ah['goal_line']})：`{_fmt_odds(ah['jc_hhad_odds'], 2)}`（较初盘 `{_fmt_deltas(ah['jc_hhad_delta_init'], 2)}`）")
+        if ah["pin_main_ah"]:
+            ma = ah["pin_main_ah"]
+            lines.append(f"   - 平博亚盘主线：`主 {ma['line']:+g}` @ `{ma['home']:.3f} / {ma['away']:.3f}`")
+        if ah["equiv_fair_probs"]:
+            lines.append(f"   - 等价公平概率（{ah['equiv_source']}）：`{_fmt_pcts(ah['equiv_fair_probs'])}` | 竞彩单项返还：`{_fmt_pcts(ah['jc_hhad_item_payouts'])}`")
+        if ah["signals"]:
+            lines.append(f"   - 信号：{'；'.join(ah['signals'])}")
+
+        lines.append(f"3. **大小球与总进球 (Totals / TTG)**")
+        if tot["pin_ou25"]:
+            o25 = tot["pin_ou25"]
+            lines.append(f"   - 平博 2.5球：`大 {o25['over']:.3f} / 小 {o25['under']:.3f}`（大2.5公平概率 `{(tot['pin_over25_prob'] or 0)*100:.1f}%`）")
+        elif tot["pin_main_ou"]:
+            mo = tot["pin_main_ou"]
+            lines.append(f"   - 平博大小主线({mo['line']:g})：`大 {mo['over']:.3f} / 小 {mo['under']:.3f}`")
+        if tot["jc_implied_mean_goals"] is not None:
+            lines.append(
+                f"   - 竞彩总进球预期均值：`{tot['jc_implied_mean_goals']:.2f} 球` | 2~3球占比 `{(tot['jc_2_3_prob'] or 0)*100:.1f}%` | 大2.5折算 `{(tot['jc_over25_prob'] or 0)*100:.1f}%`"
+            )
+        if tot["signals"]:
+            lines.append(f"   - 信号：{'；'.join(tot['signals'])}")
+
+        lines.append(f"4. **精确比分对比 Top 6 (Correct Score)**")
+        if cs["top_scores"]:
+            for sc in cs["top_scores"]:
+                p_txt = f"平博 {sc['pin_odd']}({sc['pin_fair_prob']}%)" if sc["pin_odd"] else "平博 —"
+                j_txt = f"竞彩 {sc['jc_odd']}" if sc["jc_odd"] else "竞彩 —"
+                pay_txt = f"返还 {sc['jc_item_payout']*100:.1f}%" if sc["jc_item_payout"] else ""
+                lines.append(f"   - `{sc['score']}`：{p_txt} vs {j_txt} {pay_txt}".rstrip())
+        else:
+            lines.append("   - 暂无比分对照数据")
+
+        lines.append(f"5. **风险拆解**")
+        for f in r["factors"]:
+            lines.append(f"   - {f}")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[str] | None = None) -> str:
+    cards_html = []
+    for a in analyses:
+        r = a["risk"]
+        lvl = r["risk_level"]
+        badge_bg = "#fef2f2;color:#b91c1c;border:1px solid #fecaca" if "高" in lvl else (
+            "#fffbeb;color:#b45309;border:1px solid #fde68a" if "中" in lvl else "#ecfdf5;color:#047857;border:1px solid #a7f3d0"
+        )
+        a1, ah, tot, cs = a["1x2"], a["handicap"], a["totals"], a["correct_score"]
+        ma = ah["pin_main_ah"]
+        ma_txt = f"主 {ma['line']:+g} ({ma['home']:.3f} / {ma['away']:.3f})" if ma else "—"
+        o25 = tot.get("pin_ou25") or tot.get("pin_main_ou")
+        ou_txt = f"{o25['line']:g}球: 大 {o25['over']:.3f} / 小 {o25['under']:.3f}" if o25 else "—"
+        cs_rows_clean = []
+        for s in cs["top_scores"]:
+            pin_col = f"{s['pin_odd']} ({s['pin_fair_prob']}%)" if s["pin_odd"] else "—"
+            jc_col = f"{s['jc_odd']}" if s["jc_odd"] else "—"
+            pay_col = f"{s['jc_item_payout']*100:.1f}%" if s["jc_item_payout"] else "—"
+            cs_rows_clean.append(f"<tr><td>{html.escape(s['score'])}</td><td>{pin_col}</td><td>{jc_col}</td><td>{pay_col}</td></tr>")
+        cs_table = "".join(cs_rows_clean) or "<tr><td colspan='4'>暂无数据</td></tr>"
+
+        all_sigs = a1["signals"] + ah["signals"] + tot["signals"]
+        sig_html = "".join(f"<li>{html.escape(x)}</li>" for x in (all_sigs or r["factors"]))
+
+        cards_html.append(f"""
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">{html.escape(a['match_num'])}</span>
+              <span class="league">{html.escape(a['league'])}</span>
+              <strong>{html.escape(a['home'])} vs {html.escape(a['away'])}</strong>
+              <span class="time">{html.escape(a['kickoff_str'])}</span>
+            </div>
+            <span class="risk-pill" style="{badge_bg}">{html.escape(lvl)} · {r['risk_score']}分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>{_fmt_odds(a1['jc_odds'], 2)}</b> <small>初盘变 {_fmt_deltas(a1['jc_delta_init'], 2)}</small></div>
+              <div>平博: <b>{_fmt_odds(a1['pin_odds'], 3)}</b> <small>初盘变 {_fmt_deltas(a1['pin_delta_init'], 3)}</small></div>
+              <div>公平概率: {_fmt_pcts(a1['pin_fair_probs'])} | 单项返还: {_fmt_pcts(a1['jc_item_payouts'])}</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩({html.escape(ah['goal_line'] or '0')}): <b>{_fmt_odds(ah['jc_hhad_odds'], 2)}</b></div>
+              <div>平博亚盘主线: <b>{html.escape(ma_txt)}</b></div>
+              <div>等价概率: {_fmt_pcts(ah['equiv_fair_probs'])} | 单项返还: {_fmt_pcts(ah['jc_hhad_item_payouts'])}</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>{html.escape(ou_txt)}</b> (大2.5: {f"{tot['pin_over25_prob']*100:.1f}%" if tot.get('pin_over25_prob') else '—'})</div>
+              <div>竞彩均值: <b>{f"{tot['jc_implied_mean_goals']:.2f}球" if tot.get('jc_implied_mean_goals') else '—'}</b> · 2~3球 {f"{tot['jc_2_3_prob']*100:.1f}%" if tot.get('jc_2_3_prob') else '—'}</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr>{cs_table}</table>
+            </div>
+          </div>
+          <ul class="signals">{sig_html}</ul>
+        </div>
+        """)
+
+    warn_html = f"<div class='warn'>提示: {html.escape('；'.join(warnings))}</div>" if warnings else ""
+    matched_cnt = sum(1 for a in analyses if a["matched_pinnacle"])
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>平博 vs 竞彩 水位变化与风险概率看板</title>
+<style>
+  body {{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:#f4f6f8; color:#1e293b; }}
+  .wrap {{ max-width:1100px; margin:0 auto; padding:20px 14px 48px; }}
+  .top {{ background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:16px 20px; margin-bottom:16px; }}
+  .top h1 {{ margin:0 0 6px; font-size:20px; }}
+  .meta {{ color:#64748b; font-size:13px; }}
+  .warn {{ background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:8px 12px; border-radius:8px; margin-bottom:14px; font-size:13px; }}
+  .card {{ background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; margin-bottom:14px; box-shadow:0 1px 2px rgba(0,0,0,.03); }}
+  .card-head {{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px; }}
+  .badge-num {{ background:#0f172a; color:#fff; padding:2px 7px; border-radius:4px; font-size:12px; margin-right:6px; }}
+  .league {{ color:#0369a1; font-weight:600; font-size:13px; margin-right:6px; }}
+  .time {{ color:#64748b; font-size:12px; margin-left:8px; }}
+  .risk-pill {{ padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }}
+  .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }}
+  .box {{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.65; }}
+  .box-title {{ font-weight:700; color:#334155; margin-bottom:4px; font-size:12.5px; }}
+  small {{ color:#64748b; }}
+  .mini-tb {{ width:100%; border-collapse:collapse; font-size:12px; text-align:left; }}
+  .mini-tb th, .mini-tb td {{ padding:2px 4px; border-bottom:1px solid #e2e8f0; }}
+  .signals {{ margin:10px 0 0; padding-left:18px; color:#475569; font-size:12.5px; line-height:1.6; }}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>平博 (Pinnacle) vs 竞彩 · 四玩法水位与风险概率看板</h1>
+      <div class="meta">更新时间：{html.escape(run_time_bj)} 北京时间 · 在售场次 {len(analyses)} 场 · 已匹配平博 {matched_cnt} 场</div>
+    </div>
+    {warn_html}
+    {''.join(cards_html) or '<div class="card">当前无未开赛竞彩在售场次</div>'}
+  </div>
+</body>
+</html>"""

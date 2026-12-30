@@ -1,0 +1,445 @@
+"""
+平博 vs 竞彩 四玩法水位变化与风险概率分析引擎
+
+覆盖：
+1. 胜平负 (1X2): 去水公平概率、竞彩返还率/EV、内外盘背离/领先/共振信号
+2. 让球盘 (Handicap): 平博亚盘主线变盘 + 与竞彩让球规则等价的平博让球对比（-1 -> -1.5/+0.5 等）
+3. 大小球与总进球 (Totals / TTG): 平博 2.5 球与主大小球线 vs 竞彩总进球分布均值及单项 EV
+4. 精确比分 (Correct Score): 平博比分公平概率 vs 竞彩比分返还率/压水度对比
+5. 综合风险概率模型 (Risk Score 0~100): 识别内盘防守陷阱、热门穿盘阻力、高冷门概率区间
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def devig_list(odds: list[float] | None) -> tuple[list[float] | None, float | None]:
+    """乘法去水：返回 ([p1, p2, ...], payout_rate)。"""
+    if not odds or any(o is None or o <= 1.0 for o in odds):
+        return None, None
+    inv = [1.0 / o for o in odds]
+    s = sum(inv)
+    if s <= 0:
+        return None, None
+    return [round(x / s, 4) for x in inv], round(1.0 / s, 4)
+
+
+def devig_dict(odds_map: dict[str, float] | None) -> tuple[dict[str, float], float | None]:
+    if not odds_map:
+        return {}, None
+    valid = {k: float(v) for k, v in odds_map.items() if v and float(v) > 1.0}
+    if not valid:
+        return {}, None
+    inv_sum = sum(1.0 / v for v in valid.values())
+    if inv_sum <= 0:
+        return {}, None
+    probs = {k: round((1.0 / v) / inv_sum, 5) for k, v in valid.items()}
+    return probs, round(1.0 / inv_sum, 4)
+
+
+def _ev(prob: float | None, odd: float | None) -> float | None:
+    if prob is None or odd is None or odd <= 1.0:
+        return None
+    return round(prob * odd - 1.0, 4)
+
+
+def _calc_1x2_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: dict | None) -> dict:
+    jc_had = jc.get("had")
+    pin_1x2 = pin.get("1x2")
+
+    pin_probs, pin_payout = devig_list(pin_1x2)
+    jc_probs, jc_payout = devig_list(jc_had)
+
+    evs = None
+    item_payouts = None
+    if pin_probs and jc_had and len(jc_had) >= 3:
+        evs = [_ev(pin_probs[i], jc_had[i]) for i in range(3)]
+        item_payouts = [round(pin_probs[i] * jc_had[i], 4) for i in range(3)]
+
+    init_jc_had = (init_rec or {}).get("jc", {}).get("had")
+    prev_jc_had = (prev_rec or {}).get("jc", {}).get("had")
+    init_pin_1x2 = (init_rec or {}).get("pinnacle", {}).get("1x2")
+    prev_pin_1x2 = (prev_rec or {}).get("pinnacle", {}).get("1x2")
+
+    jc_delta_init = [round(jc_had[i] - init_jc_had[i], 2) for i in range(3)] if (jc_had and init_jc_had) else None
+    jc_delta_prev = [round(jc_had[i] - prev_jc_had[i], 2) for i in range(3)] if (jc_had and prev_jc_had) else None
+    pin_delta_init = [round(pin_1x2[i] - init_pin_1x2[i], 3) for i in range(3)] if (pin_1x2 and init_pin_1x2) else None
+    pin_delta_prev = [round(pin_1x2[i] - prev_pin_1x2[i], 3) for i in range(3)] if (pin_1x2 and prev_pin_1x2) else None
+
+    init_pin_probs, _ = devig_list(init_pin_1x2)
+    pin_prob_delta = [round((pin_probs[i] - init_pin_probs[i]) * 100.0, 2) for i in range(3)] if (pin_probs and init_pin_probs) else None
+
+    signals: list[str] = []
+    labels = ("主胜", "平局", "客胜")
+    if item_payouts and jc_payout:
+        for i, lbl in enumerate(labels):
+            if item_payouts[i] < 0.82 and item_payouts[i] < jc_payout - 0.04:
+                signals.append(f"竞彩{lbl}过度压水(返还{item_payouts[i]*100:.1f}% vs 整场{jc_payout*100:.1f}%)")
+            elif item_payouts[i] >= 0.92:
+                signals.append(f"竞彩{lbl}性价比保留较高(返还{item_payouts[i]*100:.1f}%)")
+
+    if jc_delta_init and pin_delta_init:
+        for i, lbl in enumerate(labels):
+            if jc_delta_init[i] <= -0.08 and pin_delta_init[i] >= -0.01:
+                signals.append(f"内外盘背离：竞彩{lbl}急降({jc_delta_init[i]:+.2f})而平博未跟({pin_delta_init[i]:+.3f})→防内盘防守压水")
+            elif pin_prob_delta and pin_prob_delta[i] >= 2.0 and jc_delta_init[i] >= -0.02:
+                signals.append(f"外盘领先：平博{lbl}概率升{pin_prob_delta[i]:+.1f}%，竞彩滞后")
+            elif jc_delta_init[i] <= -0.06 and pin_delta_init[i] <= -0.05:
+                signals.append(f"内外共振：平博与竞彩同步下调{lbl}")
+
+    return {
+        "jc_odds": jc_had,
+        "jc_probs": jc_probs,
+        "jc_payout": jc_payout,
+        "pin_odds": pin_1x2,
+        "pin_fair_probs": pin_probs,
+        "pin_payout": pin_payout,
+        "jc_ev": evs,
+        "jc_item_payouts": item_payouts,
+        "jc_delta_init": jc_delta_init,
+        "jc_delta_prev": jc_delta_prev,
+        "pin_delta_init": pin_delta_init,
+        "pin_delta_prev": pin_delta_prev,
+        "pin_prob_delta_pct": pin_prob_delta,
+        "signals": signals,
+    }
+
+
+def _find_ah_line(ah_lines: list[dict], target_line: float) -> dict | None:
+    return next((x for x in (ah_lines or []) if abs(x["line"] - target_line) < 1e-6), None)
+
+
+def _calc_handicap_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: dict | None) -> dict:
+    jc_hhad = jc.get("hhad")
+    goal_line_str = jc.get("goal_line") or ""
+    main_ah = pin.get("main_ah")
+    ah_lines = pin.get("ah_lines") or []
+    three_way = pin.get("three_way_handicap") or {}
+
+    init_main_ah = (init_rec or {}).get("pinnacle", {}).get("main_ah")
+    prev_main_ah = (prev_rec or {}).get("pinnacle", {}).get("main_ah")
+    init_jc_hhad = (init_rec or {}).get("jc", {}).get("hhad")
+
+    ah_movement = None
+    if main_ah and init_main_ah:
+        line_diff = round(main_ah["line"] - init_main_ah["line"], 2)
+        home_w_diff = round(main_ah["home"] - init_main_ah["home"], 3) if line_diff == 0 else None
+        away_w_diff = round(main_ah["away"] - init_main_ah["away"], 3) if line_diff == 0 else None
+        ah_movement = {
+            "init_line": init_main_ah["line"],
+            "cur_line": main_ah["line"],
+            "line_diff": line_diff,
+            "home_water_diff": home_w_diff,
+            "away_water_diff": away_w_diff,
+        }
+
+    # 计算与竞彩让球规则完全等价的平博公平概率：
+    # 若竞彩为主 -k (如 -1): 让胜 = 主(-k-0.5), 让负 = 客(+k-0.5), 让平 = 1 - P(让胜) - P(让负)
+    # 若竞彩为主 +k (如 +1): 让胜 = 主(+k-0.5), 让负 = 客(-k-0.5), 让平 = 1 - P(让胜) - P(让负)
+    equiv_fair_probs = None
+    equiv_source = None
+    try:
+        gl = int(goal_line_str)
+    except ValueError:
+        gl = None
+
+    if gl is not None and gl != 0:
+        if goal_line_str in three_way:
+            tw_probs, _ = devig_list(three_way[goal_line_str])
+            if tw_probs:
+                equiv_fair_probs = tw_probs
+                equiv_source = f"平博3-Way Handicap({goal_line_str})"
+        if equiv_fair_probs is None:
+            if gl < 0:
+                k = abs(gl)
+                line_win = _find_ah_line(ah_lines, -(k + 0.5))
+                line_lose = _find_ah_line(ah_lines, -(k - 0.5))
+                p_win = (devig_list([line_win["home"], line_win["away"]])[0] or [None])[0] if line_win else None
+                p_lose = (devig_list([line_lose["home"], line_lose["away"]])[0] or [None, None])[1] if line_lose else None
+            else:
+                k = gl
+                line_win = _find_ah_line(ah_lines, +(k - 0.5))
+                line_lose = _find_ah_line(ah_lines, +(k + 0.5))
+                p_win = (devig_list([line_win["home"], line_win["away"]])[0] or [None])[0] if line_win else None
+                p_lose = (devig_list([line_lose["home"], line_lose["away"]])[0] or [None, None])[1] if line_lose else None
+
+            if p_win is not None and p_lose is not None and (p_win + p_lose) < 0.999:
+                p_draw = round(max(0.001, 1.0 - p_win - p_lose), 4)
+                equiv_fair_probs = [round(p_win, 4), p_draw, round(p_lose, 4)]
+                equiv_source = f"平博亚盘推算({-(k+0.5) if gl<0 else +(k-0.5):+g}/{-(k-0.5) if gl<0 else +(k+0.5):+g})"
+
+    jc_hhad_probs, jc_hhad_payout = devig_list(jc_hhad)
+    hhad_evs = None
+    hhad_item_payouts = None
+    if equiv_fair_probs and jc_hhad and len(jc_hhad) >= 3:
+        hhad_evs = [_ev(equiv_fair_probs[i], jc_hhad[i]) for i in range(3)]
+        hhad_item_payouts = [round(equiv_fair_probs[i] * jc_hhad[i], 4) for i in range(3)]
+
+    jc_hhad_delta_init = [round(jc_hhad[i] - init_jc_hhad[i], 2) for i in range(3)] if (jc_hhad and init_jc_hhad) else None
+
+    signals: list[str] = []
+    if hhad_item_payouts and jc_hhad_payout:
+        for i, lbl in enumerate(("让胜", "让平", "让负")):
+            if hhad_item_payouts[i] < 0.82:
+                signals.append(f"竞彩{lbl}过度压水(单项返还{hhad_item_payouts[i]*100:.1f}%)")
+            elif hhad_item_payouts[i] >= 0.92:
+                signals.append(f"竞彩{lbl}返还高达{hhad_item_payouts[i]*100:.1f}%")
+    if main_ah and main_ah["home"] >= 2.00 and main_ah["line"] < 0:
+        signals.append(f"平博让球主盘({main_ah['line']:+g})主水偏高({main_ah['home']:.3f})，穿盘存在阻力")
+    elif main_ah and main_ah["away"] >= 2.00 and main_ah["line"] > 0:
+        signals.append(f"平博受让主盘({main_ah['line']:+g})客水偏高({main_ah['away']:.3f})，客穿盘有阻力")
+    if ah_movement and ah_movement["line_diff"] != 0:
+        signals.append(f"平博亚盘主线变盘：{ah_movement['init_line']:+g} -> {ah_movement['cur_line']:+g}")
+
+    return {
+        "goal_line": goal_line_str,
+        "jc_hhad_odds": jc_hhad,
+        "jc_hhad_payout": jc_hhad_payout,
+        "jc_hhad_delta_init": jc_hhad_delta_init,
+        "pin_main_ah": main_ah,
+        "ah_movement": ah_movement,
+        "equiv_fair_probs": equiv_fair_probs,
+        "equiv_source": equiv_source,
+        "jc_hhad_ev": hhad_evs,
+        "jc_hhad_item_payouts": hhad_item_payouts,
+        "signals": signals,
+    }
+
+
+def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: dict | None) -> dict:
+    jc_ttg = jc.get("ttg") or {}
+    ou_25 = pin.get("ou_25")
+    main_ou = pin.get("main_ou")
+
+    pin_over25 = None
+    if ou_25:
+        probs, _ = devig_list([ou_25["over"], ou_25["under"]])
+        if probs:
+            pin_over25 = probs[0]
+
+    ttg_probs, ttg_payout = devig_dict(jc_ttg)
+    jc_over25 = None
+    jc_2_3_prob = None
+    jc_mean_goals = None
+    if ttg_probs:
+        jc_over25 = round(sum(p for k, p in ttg_probs.items() if k in ("3球", "4球", "5球", "6球", "7+球")), 4)
+        jc_2_3_prob = round(sum(p for k, p in ttg_probs.items() if k in ("2球", "3球")), 4)
+        weights = {"0球": 0.0, "1球": 1.0, "2球": 2.0, "3球": 3.0, "4球": 4.0, "5球": 5.0, "6球": 6.0, "7+球": 7.4}
+        jc_mean_goals = round(sum(ttg_probs[k] * weights.get(k, 0.0) for k in ttg_probs), 3)
+
+    init_ou25 = (init_rec or {}).get("pinnacle", {}).get("ou_25")
+    init_ttg = (init_rec or {}).get("jc", {}).get("ttg") or {}
+    pin_ou25_delta = None
+    if ou_25 and init_ou25:
+        pin_ou25_delta = {
+            "over_diff": round(ou_25["over"] - init_ou25["over"], 3),
+            "under_diff": round(ou_25["under"] - init_ou25["under"], 3),
+        }
+
+    jc_ttg_deltas = {
+        k: round(jc_ttg[k] - init_ttg[k], 2)
+        for k in jc_ttg
+        if k in init_ttg and abs(jc_ttg[k] - init_ttg[k]) >= 0.05
+    }
+
+    signals: list[str] = []
+    if pin_over25 is not None and jc_over25 is not None:
+        gap = round((jc_over25 - pin_over25) * 100.0, 1)
+        if abs(gap) >= 4.0:
+            signals.append(f"大小球内外分歧：平博大2.5({pin_over25*100:.1f}%) vs 竞彩总进球折算({jc_over25*100:.1f}%)")
+    if pin_ou25_delta and abs(pin_ou25_delta["over_diff"]) >= 0.06:
+        direction = "大球降水" if pin_ou25_delta["over_diff"] < 0 else "大球升水"
+        signals.append(f"平博2.5球{direction}({pin_ou25_delta['over_diff']:+.3f})")
+
+    return {
+        "pin_main_ou": main_ou,
+        "pin_ou25": ou_25,
+        "pin_over25_prob": pin_over25,
+        "pin_ou25_delta": pin_ou25_delta,
+        "jc_ttg_payout": ttg_payout,
+        "jc_over25_prob": jc_over25,
+        "jc_2_3_prob": jc_2_3_prob,
+        "jc_implied_mean_goals": jc_mean_goals,
+        "jc_ttg_deltas": jc_ttg_deltas,
+        "signals": signals,
+    }
+
+
+def _calc_correct_score_analysis(jc: dict, pin: dict, init_rec: dict | None) -> dict:
+    jc_crs = jc.get("crs") or {}
+    pin_cs = pin.get("correct_score") or {}
+
+    pin_cs_probs, pin_cs_payout = devig_dict(pin_cs)
+    jc_crs_probs, jc_crs_payout = devig_dict(jc_crs)
+    init_jc_crs = (init_rec or {}).get("jc", {}).get("crs") or {}
+    init_pin_cs = (init_rec or {}).get("pinnacle", {}).get("correct_score") or {}
+
+    top_scores: list[dict] = []
+    if pin_cs_probs:
+        ranked = sorted(pin_cs_probs.items(), key=lambda kv: -kv[1])[:6]
+        for sc, p_fair in ranked:
+            jc_odd = jc_crs.get(sc)
+            pin_odd = pin_cs.get(sc)
+            item_payout = round(p_fair * jc_odd, 4) if jc_odd else None
+            ev_val = _ev(p_fair, jc_odd)
+            jc_delta = round(jc_odd - init_jc_crs[sc], 2) if (jc_odd and sc in init_jc_crs) else None
+            pin_delta = round(pin_odd - init_pin_cs[sc], 3) if (pin_odd and sc in init_pin_cs) else None
+            top_scores.append({
+                "score": sc,
+                "pin_odd": pin_odd,
+                "pin_fair_prob": round(p_fair * 100.0, 2),
+                "jc_odd": jc_odd,
+                "jc_item_payout": item_payout,
+                "jc_ev": ev_val,
+                "jc_delta": jc_delta,
+                "pin_delta": pin_delta,
+            })
+    elif jc_crs_probs:
+        for sc, p_jc in sorted(jc_crs_probs.items(), key=lambda kv: -kv[1])[:6]:
+            jc_odd = jc_crs.get(sc)
+            top_scores.append({
+                "score": sc,
+                "pin_odd": None,
+                "pin_fair_prob": None,
+                "jc_odd": jc_odd,
+                "jc_item_payout": None,
+                "jc_ev": None,
+                "jc_delta": round(jc_odd - init_jc_crs[sc], 2) if (jc_odd and sc in init_jc_crs) else None,
+                "pin_delta": None,
+            })
+
+    # 识别竞彩压水最狠的前2个常见比分
+    suppressed = [
+        row for row in top_scores
+        if row["jc_item_payout"] is not None and row["jc_item_payout"] < 0.78
+    ]
+    suppressed.sort(key=lambda r: r["jc_item_payout"])
+
+    return {
+        "pin_cs_payout": pin_cs_payout,
+        "jc_crs_payout": jc_crs_payout,
+        "pin_score_count": len(pin_cs),
+        "jc_score_count": len(jc_crs),
+        "top_scores": top_scores,
+        "heavily_suppressed_scores": suppressed[:2],
+    }
+
+
+def _calc_risk_assessment(a_1x2: dict, a_hc: dict, a_tot: dict, a_cs: dict) -> dict:
+    pin_probs = a_1x2.get("pin_fair_probs")
+    pin_odds = a_1x2.get("pin_odds")
+    jc_odds = a_1x2.get("jc_odds")
+    labels = ("主胜", "平局", "客胜")
+
+    if not pin_probs or not pin_odds:
+        return {
+            "risk_score": 50,
+            "risk_level": "中风险(缺平博对照)",
+            "favorite": None,
+            "favorite_prob": None,
+            "upset_risk_prob": None,
+            "factors": ["暂未匹配到平博实时胜平负赔率"],
+        }
+
+    fav_i = max(range(3), key=lambda i: pin_probs[i])
+    fav_lbl = labels[fav_i]
+    fav_prob = pin_probs[fav_i]
+    fav_pin_odd = pin_odds[fav_i]
+    upset_prob = round(1.0 - fav_prob, 4)
+
+    score = 15
+    factors: list[str] = []
+
+    # 1) 热门自身不确定性（1.60~2.15 中浅盘高翻车率）
+    if 1.60 <= fav_pin_odd <= 2.15:
+        score += 25
+        factors.append(f"平博热门{fav_lbl}@{fav_pin_odd:.3f}处于1.60~2.15中浅盘高冷门区(非热门概率{upset_prob*100:.1f}%)")
+    elif fav_pin_odd > 2.15:
+        score += 35
+        factors.append(f"平博无绝对强胆({fav_lbl}@{fav_pin_odd:.3f}，非热门概率{upset_prob*100:.1f}%)")
+    else:
+        factors.append(f"平博强热门{fav_lbl}@{fav_pin_odd:.3f}(真实胜率{fav_prob*100:.1f}%)")
+
+    # 2) 内外盘背离：竞彩对热门压水过狠或单边急降
+    item_payouts = a_1x2.get("jc_item_payouts")
+    if item_payouts and item_payouts[fav_i] < 0.83:
+        score += 12
+        factors.append(f"竞彩对热门{fav_lbl}压水过深(单项返还{item_payouts[fav_i]*100:.1f}%)，防过热负EV")
+
+    jc_d = a_1x2.get("jc_delta_init")
+    pin_d = a_1x2.get("pin_delta_init")
+    if jc_d and pin_d:
+        if jc_d[fav_i] <= -0.08 and pin_d[fav_i] >= 0:
+            score += 18
+            factors.append(f"内盘{fav_lbl}独降({jc_d[fav_i]:+.2f})而平博反升/不动({pin_d[fav_i]:+.3f})，典型内盘防守陷阱")
+        elif pin_d[fav_i] >= 0.05:
+            score += 18
+            factors.append(f"平博热门{fav_lbl}较初盘明显升水({pin_d[fav_i]:+.3f})，外盘资金不支持")
+
+    # 3) 亚盘阻力
+    main_ah = a_hc.get("pin_main_ah")
+    if main_ah:
+        fav_ah_water = main_ah["home"] if fav_i == 0 else (main_ah["away"] if fav_i == 2 else None)
+        if fav_ah_water and fav_ah_water >= 2.00:
+            score += 12
+            factors.append(f"平博亚盘主线({main_ah['line']:+g})热门方高水({fav_ah_water:.3f})，穿盘阻力大")
+
+    ah_mv = a_hc.get("ah_movement")
+    if ah_mv and ah_mv["line_diff"] != 0:
+        # 让球方退盘则加风险
+        if (fav_i == 0 and ah_mv["line_diff"] > 0) or (fav_i == 2 and ah_mv["line_diff"] < 0):
+            score += 15
+            factors.append(f"平博亚盘主线退盘({ah_mv['init_line']:+g} -> {ah_mv['cur_line']:+g})")
+
+    # 4) 让球等价盘严重压水
+    hhad_payouts = a_hc.get("jc_hhad_item_payouts")
+    if hhad_payouts and min(hhad_payouts) < 0.80:
+        idx = hhad_payouts.index(min(hhad_payouts))
+        lbl = ("让胜", "让平", "让负")[idx]
+        score += 8
+        factors.append(f"竞彩{lbl}被严重压水(返还{hhad_payouts[idx]*100:.1f}%)")
+
+    # 5) 比分高风险压水
+    if a_cs.get("heavily_suppressed_scores"):
+        sc_txt = "、".join(r["score"] for r in a_cs["heavily_suppressed_scores"])
+        factors.append(f"竞彩比分 {sc_txt} 返还低于78%，慎追热门单比分")
+
+    score = max(0, min(100, score))
+    level = "高风险" if score >= 60 else ("中风险" if score >= 35 else "低风险")
+
+    return {
+        "risk_score": score,
+        "risk_level": level,
+        "favorite": fav_lbl,
+        "favorite_prob": round(fav_prob * 100.0, 2),
+        "upset_risk_prob": round(upset_prob * 100.0, 2),
+        "draw_prob": round(pin_probs[1] * 100.0, 2),
+        "factors": factors,
+    }
+
+
+def analyze_match(jc: dict, pin: dict | None, prev_rec: dict | None = None, init_rec: dict | None = None) -> dict:
+    pin = pin or {}
+    a_1x2 = _calc_1x2_analysis(jc, pin, prev_rec, init_rec)
+    a_hc = _calc_handicap_analysis(jc, pin, prev_rec, init_rec)
+    a_tot = _calc_totals_analysis(jc, pin, prev_rec, init_rec)
+    a_cs = _calc_correct_score_analysis(jc, pin, init_rec)
+    risk = _calc_risk_assessment(a_1x2, a_hc, a_tot, a_cs)
+
+    return {
+        "match_key": jc["key"],
+        "match_num": jc.get("match_num", ""),
+        "league": jc.get("league", ""),
+        "home": jc.get("home", ""),
+        "away": jc.get("away", ""),
+        "kickoff_str": jc.get("kickoff_str", ""),
+        "matched_pinnacle": bool(pin.get("matchup_id")),
+        "pinnacle_league": pin.get("league_en", ""),
+        "pinnacle_teams": f"{pin.get('home_en', '')} vs {pin.get('away_en', '')}" if pin.get("home_en") else "",
+        "1x2": a_1x2,
+        "handicap": a_hc,
+        "totals": a_tot,
+        "correct_score": a_cs,
+        "risk": risk,
+    }

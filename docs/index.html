@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>平博 vs 竞彩 水位变化与风险概率看板</title>
+<style>
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:#f4f6f8; color:#1e293b; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 14px 48px; }
+  .top { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:16px 20px; margin-bottom:16px; }
+  .top h1 { margin:0 0 6px; font-size:20px; }
+  .meta { color:#64748b; font-size:13px; }
+  .warn { background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:8px 12px; border-radius:8px; margin-bottom:14px; font-size:13px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; margin-bottom:14px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  .card-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px; }
+  .badge-num { background:#0f172a; color:#fff; padding:2px 7px; border-radius:4px; font-size:12px; margin-right:6px; }
+  .league { color:#0369a1; font-weight:600; font-size:13px; margin-right:6px; }
+  .time { color:#64748b; font-size:12px; margin-left:8px; }
+  .risk-pill { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+  .box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.65; }
+  .box-title { font-weight:700; color:#334155; margin-bottom:4px; font-size:12.5px; }
+  small { color:#64748b; }
+  .mini-tb { width:100%; border-collapse:collapse; font-size:12px; text-align:left; }
+  .mini-tb th, .mini-tb td { padding:2px 4px; border-bottom:1px solid #e2e8f0; }
+  .signals { margin:10px 0 0; padding-left:18px; color:#475569; font-size:12.5px; line-height:1.6; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>平博 (Pinnacle) vs 竞彩 · 四玩法水位与风险概率看板</h1>
+      <div class="meta">更新时间：2026-12-30 20:36 北京时间 · 在售场次 9 场 · 已匹配平博 9 场</div>
+    </div>
+    
+    
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周三002</span>
+              <span class="league">英超</span>
+              <strong>曼联 vs 桑德兰</strong>
+              <span class="time">12-31 03:30</span>
+            </div>
+            <span class="risk-pill" style="#ecfdf5;color:#047857;border:1px solid #a7f3d0">低风险 · 23分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>1.39 / 4.20 / 5.50</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>1.565 / 4.500 / 5.880</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 62.0% / 21.6% / 16.5% | 单项返还: 86.1% / 90.5% / 90.7%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(-1): <b>2.40 / 3.18 / 2.45</b></div>
+              <div>平博亚盘主线: <b>主 -1 (1.952 / 1.971)</b></div>
+              <div>等价概率: 37.9% / 24.7% / 37.4% | 单项返还: 90.9% / 78.5% / 91.7%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.758 / 小 2.160</b> (大2.5: 55.1%)</div>
+              <div>竞彩均值: <b>3.05球</b> · 2~3球 44.6%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>1:0</td><td>8.29 (10.08%)</td><td>7.25</td><td>73.1%</td></tr><tr><td>2:0</td><td>8.34 (10.02%)</td><td>7.25</td><td>72.7%</td></tr><tr><td>1:1</td><td>8.9 (9.39%)</td><td>7.25</td><td>68.1%</td></tr><tr><td>2:1</td><td>8.95 (9.34%)</td><td>6.0</td><td>56.0%</td></tr><tr><td>3:0</td><td>12.15 (6.88%)</td><td>11.0</td><td>75.7%</td></tr><tr><td>3:1</td><td>12.99 (6.44%)</td><td>9.0</td><td>57.9%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩让平过度压水(单项返还78.5%)</li><li>大小球内外分歧：平博大2.5(55.1%) vs 竞彩总进球折算(60.7%)</li></ul>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周三003</span>
+              <span class="league">英超</span>
+              <strong>考文垂 vs 布伦特</strong>
+              <span class="time">12-31 03:30</span>
+            </div>
+            <span class="risk-pill" style="#fef2f2;color:#b91c1c;border:1px solid #fecaca">高风险 · 60分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>4.65 / 3.90 / 1.50</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>4.520 / 4.180 / 1.758</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 21.5% / 23.2% / 55.3% | 单项返还: 99.9% / 90.6% / 82.9%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(+1): <b>2.17 / 3.10 / 2.81</b></div>
+              <div>平博亚盘主线: <b>主 +0.75 (1.952 / 1.971)</b></div>
+              <div>等价概率: 44.1% / 23.2% / 32.7% | 单项返还: 95.7% / 71.8% / 91.9%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.629 / 小 2.390</b> (大2.5: 59.5%)</div>
+              <div>竞彩均值: <b>3.15球</b> · 2~3球 44.6%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>1:1</td><td>8.51 (9.64%)</td><td>7.0</td><td>67.5%</td></tr><tr><td>1:2</td><td>9.07 (9.04%)</td><td>6.25</td><td>56.5%</td></tr><tr><td>0:1</td><td>10.33 (7.94%)</td><td>8.5</td><td>67.5%</td></tr><tr><td>0:2</td><td>10.45 (7.85%)</td><td>8.25</td><td>64.7%</td></tr><tr><td>1:3</td><td>13.21 (6.21%)</td><td>9.5</td><td>59.0%</td></tr><tr><td>2:2</td><td>14.4 (5.7%)</td><td>12.0</td><td>68.3%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩主胜性价比保留较高(返还99.9%)</li><li>竞彩让胜返还高达95.7%</li><li>竞彩让平过度压水(单项返还71.8%)</li></ul>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周三004</span>
+              <span class="league">英超</span>
+              <strong>水晶宫 vs 伯恩茅斯</strong>
+              <span class="time">12-31 03:30</span>
+            </div>
+            <span class="risk-pill" style="#fffbeb;color:#b45309;border:1px solid #fde68a">中风险 · 52分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>3.35 / 3.10 / 1.93</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>3.670 / 3.710 / 2.070</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 26.6% / 26.3% / 47.1% | 单项返还: 89.0% / 81.5% / 91.0%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(+1): <b>1.64 / 3.65 / 3.92</b></div>
+              <div>平博亚盘主线: <b>主 +0.5 (1.862 / 2.070)</b></div>
+              <div>等价概率: 52.5% / 22.4% / 25.1% | 单项返还: 86.2% / 81.8% / 98.2%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.820 / 小 2.090</b> (大2.5: 53.4%)</div>
+              <div>竞彩均值: <b>2.89球</b> · 2~3球 48.3%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>1:1</td><td>7.33 (11.39%)</td><td>6.0</td><td>68.3%</td></tr><tr><td>1:2</td><td>9.53 (8.76%)</td><td>6.75</td><td>59.1%</td></tr><tr><td>0:1</td><td>9.81 (8.51%)</td><td>8.5</td><td>72.3%</td></tr><tr><td>0:2</td><td>11.42 (7.31%)</td><td>9.75</td><td>71.2%</td></tr><tr><td>2:1</td><td>12.75 (6.55%)</td><td>10.0</td><td>65.5%</td></tr><tr><td>1:0</td><td>13.23 (6.31%)</td><td>12.0</td><td>75.7%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩平局过度压水(返还81.5% vs 整场87.8%)</li><li>竞彩让平过度压水(单项返还81.8%)</li><li>竞彩让负返还高达98.2%</li><li>平博受让主盘(+0.5)客水偏高(2.070)，客穿盘有阻力</li></ul>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周三005</span>
+              <span class="league">英超</span>
+              <strong>纽卡斯尔 vs 诺丁汉</strong>
+              <span class="time">12-31 03:30</span>
+            </div>
+            <span class="risk-pill" style="#fef2f2;color:#b91c1c;border:1px solid #fecaca">高风险 · 72分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>1.69 / 3.55 / 3.76</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>2.040 / 3.650 / 3.820</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 47.8% / 26.7% / 25.5% | 单项返还: 80.8% / 94.8% / 96.0%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(-1): <b>3.50 / 3.20 / 1.85</b></div>
+              <div>平博亚盘主线: <b>主 -0.5 (2.050 / 1.885)</b></div>
+              <div>等价概率: 25.3% / 22.9% / 51.8% | 单项返还: 88.7% / 73.3% / 95.8%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.840 / 小 2.080</b> (大2.5: 53.1%)</div>
+              <div>竞彩均值: <b>2.85球</b> · 2~3球 46.0%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>1:1</td><td>7.16 (11.66%)</td><td>5.75</td><td>67.0%</td></tr><tr><td>2:1</td><td>9.36 (8.92%)</td><td>6.75</td><td>60.2%</td></tr><tr><td>1:0</td><td>9.53 (8.76%)</td><td>7.0</td><td>61.3%</td></tr><tr><td>2:0</td><td>11.17 (7.47%)</td><td>9.5</td><td>71.0%</td></tr><tr><td>1:2</td><td>13.09 (6.38%)</td><td>9.75</td><td>62.2%</td></tr><tr><td>0:0</td><td>13.15 (6.35%)</td><td>12.0</td><td>76.2%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩主胜过度压水(返还80.8% vs 整场87.8%)</li><li>竞彩平局性价比保留较高(返还94.8%)</li><li>竞彩客胜性价比保留较高(返还96.0%)</li><li>竞彩让平过度压水(单项返还73.3%)</li><li>竞彩让负返还高达95.8%</li><li>平博让球主盘(-0.5)主水偏高(2.050)，穿盘存在阻力</li></ul>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周三006</span>
+              <span class="league">英超</span>
+              <strong>富勒姆 vs 阿森纳</strong>
+              <span class="time">12-31 03:30</span>
+            </div>
+            <span class="risk-pill" style="#ecfdf5;color:#047857;border:1px solid #a7f3d0">低风险 · 23分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>6.60 / 4.35 / 1.32</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>6.810 / 4.240 / 1.541</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 14.2% / 22.9% / 62.9% | 单项返还: 93.9% / 99.4% / 83.0%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(+1): <b>2.68 / 3.30 / 2.16</b></div>
+              <div>平博亚盘主线: <b>主 +1 (1.962 / 1.962)</b></div>
+              <div>等价概率: 36.5% / 26.9% / 36.6% | 单项返还: 97.9% / 88.6% / 79.2%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.962 / 小 1.943</b> (大2.5: 49.8%)</div>
+              <div>竞彩均值: <b>2.75球</b> · 2~3球 50.6%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>0:1</td><td>6.86 (12.32%)</td><td>6.5</td><td>80.1%</td></tr><tr><td>0:2</td><td>7.59 (11.13%)</td><td>6.0</td><td>66.8%</td></tr><tr><td>1:1</td><td>8.49 (9.95%)</td><td>7.5</td><td>74.6%</td></tr><tr><td>1:2</td><td>8.76 (9.64%)</td><td>6.5</td><td>62.7%</td></tr><tr><td>0:3</td><td>11.99 (7.05%)</td><td>9.0</td><td>63.4%</td></tr><tr><td>0:0</td><td>12.16 (6.95%)</td><td>13.0</td><td>90.3%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩主胜性价比保留较高(返还93.9%)</li><li>竞彩平局性价比保留较高(返还99.4%)</li><li>竞彩让胜返还高达97.9%</li><li>竞彩让负过度压水(单项返还79.2%)</li></ul>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周三007</span>
+              <span class="league">英超</span>
+              <strong>维拉 vs 利物浦</strong>
+              <span class="time">12-31 04:15</span>
+            </div>
+            <span class="risk-pill" style="#fffbeb;color:#b45309;border:1px solid #fde68a">中风险 · 50分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>2.38 / 3.20 / 2.46</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>2.560 / 3.880 / 2.660</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 38.1% / 25.2% / 36.7% | 单项返还: 90.8% / 80.5% / 90.3%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(+1): <b>1.40 / 4.45 / 4.98</b></div>
+              <div>平博亚盘主线: <b>主 +0 (1.926 / 2.000)</b></div>
+              <div>等价概率: 62.5% / 18.2% / 19.3% | 单项返还: 87.6% / 80.9% / 96.0%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.426 / 小 2.920</b> (大2.5: 67.2%)</div>
+              <div>竞彩均值: <b>3.60球</b> · 2~3球 39.4%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>1:1</td><td>8.26 (9.79%)</td><td>7.25</td><td>70.9%</td></tr><tr><td>2:1</td><td>11.0 (7.35%)</td><td>8.0</td><td>58.8%</td></tr><tr><td>1:2</td><td>11.18 (7.23%)</td><td>8.25</td><td>59.7%</td></tr><tr><td>2:2</td><td>12.17 (6.64%)</td><td>7.75</td><td>51.5%</td></tr><tr><td>3:1</td><td>17.22 (4.69%)</td><td>15.5</td><td>72.8%</td></tr><tr><td>1:3</td><td>17.82 (4.54%)</td><td>15.5</td><td>70.3%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩平局过度压水(返还80.5% vs 整场87.8%)</li><li>竞彩让平过度压水(单项返还80.9%)</li><li>竞彩让负返还高达96.0%</li></ul>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周三008</span>
+              <span class="league">英超</span>
+              <strong>伊普斯 vs 切尔西</strong>
+              <span class="time">12-31 04:15</span>
+            </div>
+            <span class="risk-pill" style="#fef2f2;color:#b91c1c;border:1px solid #fecaca">高风险 · 60分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>5.10 / 4.20 / 1.42</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>5.070 / 4.010 / 1.714</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 19.1% / 24.2% / 56.6% | 单项返还: 97.7% / 101.7% / 80.4%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(+1): <b>2.35 / 3.45 / 2.36</b></div>
+              <div>平博亚盘主线: <b>主 +0.75 (2.000 / 1.926)</b></div>
+              <div>等价概率: 42.8% / 24.7% / 32.5% | 单项返还: 100.6% / 85.2% / 76.8%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.893 / 小 2.010</b> (大2.5: 51.5%)</div>
+              <div>竞彩均值: <b>2.91球</b> · 2~3球 46.3%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>1:1</td><td>7.96 (10.51%)</td><td>7.0</td><td>73.6%</td></tr><tr><td>0:1</td><td>7.98 (10.48%)</td><td>8.0</td><td>83.9%</td></tr><tr><td>0:2</td><td>8.7 (9.61%)</td><td>7.25</td><td>69.7%</td></tr><tr><td>1:2</td><td>9.08 (9.21%)</td><td>6.3</td><td>58.0%</td></tr><tr><td>0:0</td><td>12.67 (6.6%)</td><td>14.0</td><td>92.4%</td></tr><tr><td>0:3</td><td>13.73 (6.09%)</td><td>10.5</td><td>64.0%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩主胜性价比保留较高(返还97.7%)</li><li>竞彩平局性价比保留较高(返还101.7%)</li><li>竞彩客胜过度压水(返还80.4% vs 整场87.8%)</li><li>竞彩让胜返还高达100.6%</li><li>竞彩让负过度压水(单项返还76.8%)</li><li>大小球内外分歧：平博大2.5(51.5%) vs 竞彩总进球折算(57.1%)</li></ul>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周三009</span>
+              <span class="league">葡超</span>
+              <strong>埃斯托里 vs 阿尔维卡</strong>
+              <span class="time">12-31 04:15</span>
+            </div>
+            <span class="risk-pill" style="#fffbeb;color:#b45309;border:1px solid #fde68a">中风险 · 58分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>2.64 / 3.03 / 2.32</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>2.760 / 3.410 / 2.670</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 35.2% / 28.5% / 36.4% | 单项返还: 92.8% / 86.3% / 84.4%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(+1): <b>1.45 / 3.90 / 5.16</b></div>
+              <div>平博亚盘主线: <b>主 +0 (1.980 / 1.926)</b></div>
+              <div>等价概率: 63.0% / 19.8% / 17.2% | 单项返还: 91.4% / 77.0% / 88.8%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.885 / 小 2.010</b> (大2.5: 51.6%)</div>
+              <div>竞彩均值: <b>2.71球</b> · 2~3球 53.2%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>1:1</td><td>6.44 (13.78%)</td><td>5.8</td><td>79.9%</td></tr><tr><td>1:2</td><td>10.55 (8.41%)</td><td>7.75</td><td>65.2%</td></tr><tr><td>0:1</td><td>10.71 (8.29%)</td><td>7.95</td><td>65.9%</td></tr><tr><td>2:1</td><td>10.81 (8.21%)</td><td>7.8</td><td>64.0%</td></tr><tr><td>1:0</td><td>10.85 (8.18%)</td><td>8.0</td><td>65.4%</td></tr><tr><td>0:0</td><td>11.55 (7.68%)</td><td>13.0</td><td>99.9%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩主胜性价比保留较高(返还92.8%)</li><li>竞彩让平过度压水(单项返还77.0%)</li></ul>
+        </div>
+        
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge-num">周四001</span>
+              <span class="league">澳超</span>
+              <strong>中央海岸 vs 墨尔本城</strong>
+              <span class="time">12-31 16:00</span>
+            </div>
+            <span class="risk-pill" style="#fffbeb;color:#b45309;border:1px solid #fde68a">中风险 · 40分</span>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <div class="box-title">胜平负 (1X2)</div>
+              <div>竞彩: <b>4.30 / 3.70 / 1.57</b> <small>初盘变 无变化</small></div>
+              <div>平博: <b>4.970 / 4.230 / 1.658</b> <small>初盘变 无变化</small></div>
+              <div>公平概率: 19.3% / 22.7% / 58.0% | 单项返还: 83.1% / 84.1% / 91.0%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">让球盘 (Handicap)</div>
+              <div>竞彩(+1): <b>2.02 / 3.42 / 2.85</b></div>
+              <div>平博亚盘主线: <b>主 +0.75 (2.060 / 1.840)</b></div>
+              <div>等价概率: 41.4% / 24.4% / 34.2% | 单项返还: 83.6% / 83.5% / 97.6%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">大小球与总进球</div>
+              <div>平博: <b>2.5球: 大 1.680 / 小 2.260</b> (大2.5: 57.4%)</div>
+              <div>竞彩均值: <b>3.06球</b> · 2~3球 44.0%</div>
+            </div>
+            <div class="box">
+              <div class="box-title">精确比分 Top 6</div>
+              <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr><tr><td>1:1</td><td>8.12 (9.55%)</td><td>6.5</td><td>62.1%</td></tr><tr><td>1:2</td><td>8.36 (9.27%)</td><td>6.8</td><td>63.1%</td></tr><tr><td>0:1</td><td>8.81 (8.8%)</td><td>7.3</td><td>64.2%</td></tr><tr><td>0:2</td><td>9.0 (8.61%)</td><td>7.5</td><td>64.6%</td></tr><tr><td>1:3</td><td>12.14 (6.39%)</td><td>11.5</td><td>73.4%</td></tr><tr><td>0:3</td><td>12.96 (5.98%)</td><td>12.0</td><td>71.8%</td></tr></table>
+            </div>
+          </div>
+          <ul class="signals"><li>竞彩让负返还高达97.6%</li></ul>
+        </div>
+        
+  </div>
+</body>
+</html>

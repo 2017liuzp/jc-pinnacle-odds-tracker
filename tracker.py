@@ -1,0 +1,150 @@
+"""
+主调度入口：定时抓取竞彩与平博同场比赛四玩法赔率、记录水位时序、分析风险并生成报告。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from jingcai_client import fetch_jingcai_matches
+from pinnacle_client import match_pinnacle_events
+from report_builder import build_html_dashboard, build_markdown_report
+from risk_analyzer import analyze_match
+
+BJ_TZ = timezone(timedelta(hours=8))
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+SNAP_DIR = DATA_DIR / "snapshots"
+HISTORY_FILE = DATA_DIR / "odds_history.json"
+LATEST_JSON_FILE = DATA_DIR / "latest_analysis.json"
+REPORT_MD_FILE = BASE_DIR / "reports" / "latest_report.md"
+DOCS_HTML_FILE = BASE_DIR / "docs" / "index.html"
+
+
+def _load_json(path: Path, default):
+    if path.exists():
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return default
+    return default
+
+
+def _save_json(path: Path, payload) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def run_once(include_ended: bool = False) -> dict:
+    now_bj = datetime.now(BJ_TZ)
+    run_ts = now_bj.isoformat(timespec="seconds")
+    run_hm = now_bj.strftime("%Y-%m-%d %H:%M")
+
+    jc_matches, warnings = fetch_jingcai_matches(include_ended=include_ended)
+    pin_map = match_pinnacle_events(jc_matches) if jc_matches else {}
+
+    history: dict = _load_json(HISTORY_FILE, {})
+    analyses: list[dict] = []
+    snap_records: list[dict] = []
+
+    for jc in jc_matches:
+        key = jc["key"]
+        pin = pin_map.get(key)
+        series: list[dict] = history.get(key) or []
+
+        init_rec = series[0] if series else None
+        prev_rec = series[-1] if series else None
+
+        cur_rec = {
+            "ts": run_ts,
+            "jc": {
+                "had": jc.get("had"),
+                "goal_line": jc.get("goal_line"),
+                "hhad": jc.get("hhad"),
+                "ttg": jc.get("ttg"),
+                "crs": jc.get("crs"),
+            },
+            "pinnacle": {
+                "matchup_id": (pin or {}).get("matchup_id"),
+                "1x2": (pin or {}).get("1x2"),
+                "main_ah": (pin or {}).get("main_ah"),
+                "three_way_handicap": (pin or {}).get("three_way_handicap"),
+                "main_ou": (pin or {}).get("main_ou"),
+                "ou_25": (pin or {}).get("ou_25"),
+                "correct_score": (pin or {}).get("correct_score"),
+            },
+        }
+
+        analysis = analyze_match(jc, pin, prev_rec=prev_rec, init_rec=init_rec)
+        analyses.append(analysis)
+
+        # 避免完全无变化时无限膨胀，最多保留每场最近 72 条时序点
+        should_append = (
+            not series
+            or series[-1].get("jc") != cur_rec["jc"]
+            or series[-1].get("pinnacle") != cur_rec["pinnacle"]
+        )
+        if should_append:
+            series.append(cur_rec)
+            history[key] = series[-72:]
+
+        snap_records.append({
+            "ts": run_ts,
+            "match_key": key,
+            "match_num": jc.get("match_num"),
+            "league": jc.get("league"),
+            "home": jc.get("home"),
+            "away": jc.get("away"),
+            "kickoff_str": jc.get("kickoff_str"),
+            "snapshot": cur_rec,
+            "analysis": analysis,
+        })
+
+    # 清理超过 7 天的旧场次历史（按最近一条 ts 判断）
+    cutoff = (now_bj - timedelta(days=7)).timestamp()
+    cleaned_history = {}
+    for k, recs in history.items():
+        if not recs:
+            continue
+        try:
+            last_t = datetime.fromisoformat(recs[-1]["ts"]).timestamp()
+            if last_t >= cutoff:
+                cleaned_history[k] = recs
+        except Exception:
+            cleaned_history[k] = recs
+
+    _save_json(HISTORY_FILE, cleaned_history)
+    _save_json(LATEST_JSON_FILE, {
+        "updated_at": run_ts,
+        "match_count": len(analyses),
+        "pinnacle_matched": sum(1 for a in analyses if a["matched_pinnacle"]),
+        "warnings": warnings,
+        "analyses": analyses,
+    })
+
+    if snap_records:
+        SNAP_DIR.mkdir(parents=True, exist_ok=True)
+        snap_file = SNAP_DIR / f"{now_bj.strftime('%Y-%m-%d')}.jsonl"
+        with snap_file.open("a", encoding="utf-8") as f:
+            for rec in snap_records:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    REPORT_MD_FILE.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_MD_FILE.write_text(build_markdown_report(run_hm, analyses, warnings), encoding="utf-8")
+
+    DOCS_HTML_FILE.parent.mkdir(parents=True, exist_ok=True)
+    DOCS_HTML_FILE.write_text(build_html_dashboard(run_hm, analyses, warnings), encoding="utf-8")
+
+    print(
+        f"[{run_hm} BJ] 完成：竞彩在售 {len(analyses)} 场，"
+        f"匹配平博 {sum(1 for a in analyses if a['matched_pinnacle'])} 场"
+    )
+    return {"analyses": analyses, "warnings": warnings}
+
+
+if __name__ == "__main__":
+    inc_end = os.getenv("INCLUDE_ENDED", "").strip() in ("1", "true", "yes")
+    run_once(include_ended=inc_end)
