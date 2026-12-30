@@ -10,6 +10,10 @@ on:
         description: "是否包含已截止场次（调试用）"
         required: false
         default: "false"
+      send_email:
+        description: "是否发送邮件报告（需配置 QQ_EMAIL 与 QQ_AUTH_CODE）"
+        required: false
+        default: "true"
 
 concurrency:
   group: jc-pinnacle-odds-tracker
@@ -38,6 +42,11 @@ jobs:
       - name: Fetch Pinnacle & Jingcai odds and analyze risk
         env:
           INCLUDE_ENDED: ${{ inputs.include_ended || 'false' }}
+          SEND_EMAIL: ${{ inputs.send_email || 'true' }}
+          EMAIL_ON_CHANGE_ONLY: ${{ vars.EMAIL_ON_CHANGE_ONLY || 'false' }}
+          QQ_EMAIL: ${{ secrets.QQ_EMAIL }}
+          QQ_AUTH_CODE: ${{ secrets.QQ_AUTH_CODE }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
         run: python tracker.py
 
       - name: Commit updated snapshots and reports

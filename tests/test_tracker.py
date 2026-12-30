@@ -1,5 +1,8 @@
+import os
 import unittest
+from unittest.mock import MagicMock, patch
 
+import emailer
 import jingcai_client as jc_cli
 import pinnacle_client as pin_cli
 import risk_analyzer as ra
@@ -58,14 +61,24 @@ class TestTracker(unittest.TestCase):
 
         hc = res["handicap"]
         self.assertIsNotNone(hc["equiv_fair_probs"])
-        # 让胜 (-1.5) ≈ 37.15%, 让平 ≈ 24.34%, 让负 (+0.5) ≈ 38.51%
         self.assertAlmostEqual(hc["equiv_fair_probs"][0], 0.3715, places=2)
         self.assertAlmostEqual(hc["equiv_fair_probs"][2], 0.3851, places=2)
-        # 让平返还率被压低到 < 80%
         self.assertLess(hc["jc_hhad_item_payouts"][1], 0.80)
-        # 内盘主胜急降 (-0.10) 而平博反升 (+0.03) -> 触发背离信号与风险加分
         self.assertTrue(any("内外盘背离" in s for s in res["1x2"]["signals"]))
         self.assertGreaterEqual(res["risk"]["risk_score"], 35)
+
+        html_body = emailer.build_email_html("2026-12-30 20:40", [res])
+        self.assertIn("曼联 vs 桑德兰", html_body)
+        self.assertIn("胜平负 1X2", html_body)
+        self.assertIn("精确比分", html_body)
+
+        mock_smtp = MagicMock()
+        with patch.dict(os.environ, {"QQ_EMAIL": "a@qq.com", "QQ_AUTH_CODE": "secret", "TO_EMAIL": "b@qq.com"}, clear=False):
+            with patch("emailer.smtplib.SMTP_SSL", return_value=mock_smtp) as ssl_cls:
+                sent, msg = emailer.send_email_report("2026-12-30 20:40", [res])
+        self.assertTrue(sent)
+        self.assertIn("b@qq.com", msg)
+        ssl_cls.assert_called_once()
 
     def test_parse_main_html_sample(self):
         sample = '''

@@ -16,7 +16,17 @@
 - `risk_analyzer.py`：水位变化追踪、规则等价转换与风险概率打分
 - `report_builder.py`：输出 Markdown 报告与静态 HTML 看板
 - `tracker.py`：主调度脚本，保存时序快照（`data/odds_history.json` & `data/snapshots/*.jsonl`）
+- `emailer.py`：生成兼容 QQ 邮箱的内联 HTML 报告并通过 SMTP SSL 自动推送
 - `.github/workflows/track_odds.yml`：北京时间 `11:00–00:30` 每 30 分钟自动抓取并推送报告
+
+## 开启邮件推送
+
+在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 中添加以下 Secrets（与 `jc-polymarket-monitor` 相同）：
+- `QQ_EMAIL`：发件 QQ 邮箱
+- `QQ_AUTH_CODE`：QQ 邮箱 POP3/SMTP 授权码
+- `TO_EMAIL`：收件邮箱（可选，不填默认发给自己）
+
+如需仅在赔率发生变化时才发邮件，可在 `Variables` 中新增 `EMAIL_ON_CHANGE_ONLY=true`。
 
 ## 本地运行
 

@@ -9,6 +9,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from emailer import send_email_report
 from jingcai_client import fetch_jingcai_matches
 from pinnacle_client import match_pinnacle_events
 from report_builder import build_html_dashboard, build_markdown_report
@@ -38,7 +39,7 @@ def _save_json(path: Path, payload) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def run_once(include_ended: bool = False) -> dict:
+def run_once(include_ended: bool = False, send_email: bool | None = None) -> dict:
     now_bj = datetime.now(BJ_TZ)
     run_ts = now_bj.isoformat(timespec="seconds")
     run_hm = now_bj.strftime("%Y-%m-%d %H:%M")
@@ -49,6 +50,7 @@ def run_once(include_ended: bool = False) -> dict:
     history: dict = _load_json(HISTORY_FILE, {})
     analyses: list[dict] = []
     snap_records: list[dict] = []
+    changed_count = 0
 
     for jc in jc_matches:
         key = jc["key"]
@@ -81,13 +83,13 @@ def run_once(include_ended: bool = False) -> dict:
         analysis = analyze_match(jc, pin, prev_rec=prev_rec, init_rec=init_rec)
         analyses.append(analysis)
 
-        # 避免完全无变化时无限膨胀，最多保留每场最近 72 条时序点
         should_append = (
             not series
             or series[-1].get("jc") != cur_rec["jc"]
             or series[-1].get("pinnacle") != cur_rec["pinnacle"]
         )
         if should_append:
+            changed_count += 1
             series.append(cur_rec)
             history[key] = series[-72:]
 
@@ -103,7 +105,6 @@ def run_once(include_ended: bool = False) -> dict:
             "analysis": analysis,
         })
 
-    # 清理超过 7 天的旧场次历史（按最近一条 ts 判断）
     cutoff = (now_bj - timedelta(days=7)).timestamp()
     cleaned_history = {}
     for k, recs in history.items():
@@ -140,9 +141,23 @@ def run_once(include_ended: bool = False) -> dict:
 
     print(
         f"[{run_hm} BJ] 完成：竞彩在售 {len(analyses)} 场，"
-        f"匹配平博 {sum(1 for a in analyses if a['matched_pinnacle'])} 场"
+        f"匹配平博 {sum(1 for a in analyses if a['matched_pinnacle'])} 场，变化 {changed_count} 场"
     )
-    return {"analyses": analyses, "warnings": warnings}
+
+    if send_email is None:
+        send_flag = os.getenv("SEND_EMAIL", "true").strip().lower() not in ("0", "false", "no")
+    else:
+        send_flag = send_email
+    change_only = os.getenv("EMAIL_ON_CHANGE_ONLY", "").strip().lower() in ("1", "true", "yes")
+    email_status = "未触发邮件发送"
+    if send_flag:
+        if change_only and changed_count == 0:
+            email_status = "水位无变化且开启 EMAIL_ON_CHANGE_ONLY，跳过发信"
+        else:
+            _, email_status = send_email_report(run_hm, analyses, warnings)
+        print(f"[邮件] {email_status}")
+
+    return {"analyses": analyses, "warnings": warnings, "changed_count": changed_count, "email_status": email_status}
 
 
 if __name__ == "__main__":
