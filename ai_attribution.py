@@ -14,6 +14,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -124,8 +125,19 @@ def _post_json(url: str, headers: dict[str, str], payload: dict, timeout: int = 
         headers={"Content-Type": "application/json", **headers},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        detail = ""
+        try:
+            err_json = json.loads(err.read().decode("utf-8", errors="ignore"))
+            code = err_json.get("code") or (err_json.get("error") or {}).get("code") or ""
+            msg = err_json.get("message") or (err_json.get("error") or {}).get("message") or ""
+            detail = f"{code}: {msg}".strip(": ")[:80]
+        except Exception:
+            pass
+        raise RuntimeError(f"HTTP {err.code}" + (f"({detail})" if detail else "")) from err
 
 
 def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
@@ -133,37 +145,48 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
     if not key:
         return None, ""
     workspace = _env("DASHSCOPE_WORKSPACE", "trial")
-    if not re.fullmatch(r"trial|(?:llm|ws)-[a-z0-9-]+", workspace):
-        return None, "DashScope workspace 格式有误"
     model = _env("QWEN_SEARCH_MODEL") or _env("QWEN_MODEL", "qwen3.7-plus")
-    url = f"https://{workspace}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
-    payload = {
-        "model": model,
-        "input": {"messages": [{"role": "user", "content": [{"text": prompt}]}]},
-        "parameters": {
-            "enable_thinking": False,
-            "max_tokens": 400,
-            "enable_search": True,
-            "search_options": {
-                "forced_search": True,
-                "enable_source": True,
-                "enable_citation": False,
-                "search_strategy": "turbo",
+    endpoints: list[str] = []
+    if re.fullmatch(r"trial|(?:llm|ws)-[a-z0-9-]+", workspace):
+        endpoints.append(f"https://{workspace}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation")
+    endpoints.append("https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation")
+
+    last_err = ""
+    for url in endpoints:
+        payload = {
+            "model": model,
+            "input": {"messages": [{"role": "user", "content": [{"text": prompt}]}]},
+            "parameters": {
+                "enable_thinking": False,
+                "max_tokens": 400,
+                "enable_search": True,
+                "search_options": {
+                    "forced_search": True,
+                    "enable_source": True,
+                    "enable_citation": False,
+                    "search_strategy": "turbo",
+                },
             },
-        },
-    }
-    data = _post_json(url, {"Authorization": f"Bearer {key}"}, payload)
-    choices = ((data.get("output") or {}).get("choices") or [])
-    if choices:
-        content = ((choices[0].get("message") or {}).get("content") or [])
-        if isinstance(content, list):
-            txt = "".join(str(c.get("text") or "") for c in content if isinstance(c, dict)).strip()
-            if txt:
-                return txt, f"千问联网({model})"
-        elif isinstance(content, str) and content.strip():
-            return content.strip(), f"千问联网({model})"
-    txt = ((data.get("output") or {}).get("text") or "").strip()
-    return (txt, f"千问联网({model})") if txt else (None, "千问返回为空")
+        }
+        try:
+            data = _post_json(url, {"Authorization": f"Bearer {key}"}, payload)
+        except Exception as exc:
+            last_err = str(exc)
+            continue
+        choices = ((data.get("output") or {}).get("choices") or [])
+        if choices:
+            content = ((choices[0].get("message") or {}).get("content") or [])
+            if isinstance(content, list):
+                txt = "".join(str(c.get("text") or "") for c in content if isinstance(c, dict)).strip()
+                if txt:
+                    return txt, f"千问联网({model})"
+            elif isinstance(content, str) and content.strip():
+                return content.strip(), f"千问联网({model})"
+        txt = ((data.get("output") or {}).get("text") or "").strip()
+        if txt:
+            return txt, f"千问联网({model})"
+        last_err = "千问返回为空"
+    return None, last_err or "千问调用失败"
 
 
 def _call_openai_compat(prompt: str) -> tuple[str | None, str]:
@@ -251,6 +274,7 @@ def enrich_analyses_with_ai(
 
     called = 0
     cached_hits = 0
+    errors: list[str] = []
 
     for _, a, reasons in candidates:
         key = a["match_key"]
@@ -270,13 +294,20 @@ def enrich_analyses_with_ai(
 
         summary: str | None = None
         source = ""
+        err_msg = ""
         if has_dashscope:
             try:
-                summary, source = _call_dashscope_search(_build_prompt(a, reasons, with_search=True))
-            except Exception:
-                summary = None
+                summary, res_info = _call_dashscope_search(_build_prompt(a, reasons, with_search=True))
+                if summary:
+                    source = res_info
+                elif res_info:
+                    err_msg = res_info
+            except Exception as exc:
+                err_msg = str(exc)
         if not summary and has_compat:
-            summary, source = _call_openai_compat(_build_prompt(a, reasons, with_search=False))
+            summary, res_info = _call_openai_compat(_build_prompt(a, reasons, with_search=False))
+            if summary:
+                source = res_info
 
         if summary:
             called += 1
@@ -293,6 +324,8 @@ def enrich_analyses_with_ai(
                 "pin_odds": (a.get("1x2") or {}).get("pin_odds"),
                 "ah_line": ((a.get("handicap") or {}).get("pin_main_ah") or {}).get("line"),
             }
+        elif err_msg and err_msg not in errors:
+            errors.append(err_msg)
 
     # 清理超过 7 天的 AI 缓存
     cleaned = {
@@ -302,9 +335,11 @@ def enrich_analyses_with_ai(
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    err_note = f" · 异常: {'; '.join(errors)}" if errors else ""
     return analyses, {
         "triggered": len(candidates),
         "called": called,
         "cached": cached_hits,
-        "note": f"触发 {len(candidates)} 场（新调用 {called} · 复用缓存 {cached_hits}）",
+        "errors": errors,
+        "note": f"触发 {len(candidates)} 场（新调用 {called} · 复用缓存 {cached_hits}{err_note}）",
     }
