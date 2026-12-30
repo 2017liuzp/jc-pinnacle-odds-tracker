@@ -123,6 +123,10 @@ def build_markdown_report(run_time_bj: str, analyses: list[dict], warnings: list
         lines.append(f"5. **风险拆解**")
         for f in r["factors"]:
             lines.append(f"   - {f}")
+        ai_attr = a.get("ai_attribution")
+        if isinstance(ai_attr, dict) and ai_attr.get("summary"):
+            lines.append(f"6. **AI 异动归因**（{ai_attr.get('source', 'AI')} · 触发：{' / '.join(ai_attr.get('reasons') or [])}）")
+            lines.append(f"   - {ai_attr['summary']}")
         lines.append("")
 
     return "\n".join(lines)
@@ -140,7 +144,7 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
         ma = ah["pin_main_ah"]
         ma_txt = f"主 {ma['line']:+g} ({ma['home']:.3f} / {ma['away']:.3f})" if ma else "—"
         o25 = tot.get("pin_ou25") or tot.get("pin_main_ou")
-        ou_txt = f"{o25['line']:g}球: 大 {o25['over']:.3f} / 小 {o25['under']:.3f}" if o25 else "—"
+        ou_txt = f"{o25.get('line', 2.5):g}球: 大 {o25['over']:.3f} / 小 {o25['under']:.3f}" if o25 else "—"
         cs_rows_clean = []
         for s in cs["top_scores"]:
             pin_col = f"{s['pin_odd']} ({s['pin_fair_prob']}%)" if s["pin_odd"] else "—"
@@ -168,6 +172,13 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
 
         all_sigs = a1["signals"] + ah["signals"] + tot["signals"]
         sig_html = "".join(f"<li>{html.escape(x)}</li>" for x in (all_sigs or r["factors"]))
+        ai_attr = a.get("ai_attribution")
+        ai_html = ""
+        if isinstance(ai_attr, dict) and ai_attr.get("summary"):
+            ai_html = (
+                f"<div style='margin-top:8px;padding:8px 10px;background:#f5f3ff;border-left:3px solid #7c3aed;border-radius:4px;font-size:12.5px;color:#3b0764;'>"
+                f"<strong>🤖 AI 异动归因</strong> <small>[{html.escape(ai_attr.get('source', 'AI'))}]</small>：{html.escape(ai_attr['summary'])}</div>"
+            )
 
         cards_html.append(f"""
         <div class="card">
@@ -208,6 +219,7 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
             </div>
           </div>
           <ul class="signals">{sig_html}</ul>
+          {ai_html}
         </div>
         """)
 

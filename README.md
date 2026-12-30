@@ -17,14 +17,16 @@
 - `report_builder.py`：输出 Markdown 报告与静态 HTML 看板
 - `tracker.py`：主调度脚本，保存时序快照（`data/odds_history.json` & `data/snapshots/*.jsonl`）
 - `emailer.py`：生成兼容 QQ 邮箱的内联 HTML 报告并通过 SMTP SSL 自动推送
+- `ai_attribution.py`：仅对异常/高风险场次触发轻量化 AI 联网归因（内置 90 分钟冷却缓存）
 - `.github/workflows/track_odds.yml`：北京时间 `11:00–00:30` 每 30 分钟自动抓取并推送报告
 
-## 开启邮件推送
+## 开启邮件推送与异常 AI 归因
 
-在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 中添加以下 Secrets（与 `jc-polymarket-monitor` 相同）：
+在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 中添加以下 Secrets：
 - `QQ_EMAIL`：发件 QQ 邮箱
 - `QQ_AUTH_CODE`：QQ 邮箱 POP3/SMTP 授权码
 - `TO_EMAIL`：收件邮箱（可选，不填默认发给自己）
+- `DASHSCOPE_API_KEY`（可选）：阿里云百炼密钥，仅在触发平博急剧变盘/高风险场次时联网查询首发与伤停（默认每轮最多 2 场，90 分钟冷却复用缓存）
 
 如需仅在赔率发生变化时才发邮件，可在 `Variables` 中新增 `EMAIL_ON_CHANGE_ONLY=true`。
 

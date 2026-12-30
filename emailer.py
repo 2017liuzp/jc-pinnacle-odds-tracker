@@ -73,7 +73,7 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
         ma = ah.get("pin_main_ah")
         ma_txt = f"主 {ma['line']:+g} @ {ma['home']:.3f} / {ma['away']:.3f}" if ma else "—"
         o25 = tot.get("pin_ou25") or tot.get("pin_main_ou")
-        ou_txt = f"{o25['line']:g}球: 大 {o25['over']:.3f} / 小 {o25['under']:.3f}" if o25 else "—"
+        ou_txt = f"{o25.get('line', 2.5):g}球: 大 {o25['over']:.3f} / 小 {o25['under']:.3f}" if o25 else "—"
 
         # 竞彩 0~7+ 球逐档（若平博有 Exact Total Goals 则同栏对比）
         ttg_parts = []
@@ -119,6 +119,16 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
         sigs = (a1.get("signals") or []) + (ah.get("signals") or []) + (tot.get("signals") or [])
         sig_items = "".join(f"<li style='margin:2px 0;'>{html.escape(x)}</li>" for x in (sigs or r.get("factors") or []))
 
+        ai_attr = a.get("ai_attribution")
+        ai_box = ""
+        if isinstance(ai_attr, dict) and ai_attr.get("summary"):
+            cache_tag = " · 复用缓存" if ai_attr.get("cached") else ""
+            ai_box = (
+                f"<div style='margin-top:8px;padding:8px 10px;background:#f5f3ff;border-left:3px solid #7c3aed;border-radius:4px;font-size:12px;line-height:1.55;color:#3b0764;'>"
+                f"<strong>🤖 AI 异动归因</strong> <span style='color:#6d28d9;font-size:11px;'>[{html.escape(ai_attr.get('source', 'AI'))}{cache_tag} · 触发：{' / '.join(html.escape(x) for x in (ai_attr.get('reasons') or []))}]</span><br/>"
+                f"{html.escape(ai_attr['summary'])}</div>"
+            )
+
         pin_o25_txt = f"{tot['pin_over25_prob'] * 100:.1f}%" if tot.get("pin_over25_prob") else "—"
         jc_mean_txt = f"{tot['jc_implied_mean_goals']:.2f}球" if tot.get("jc_implied_mean_goals") else "—"
         jc_o25_txt = f"{tot['jc_over25_prob'] * 100:.1f}%" if tot.get("jc_over25_prob") else "—"
@@ -134,17 +144,18 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             f"  </div>"
             f"  <table role='presentation' style='width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.6;'>"
             f"    <tr><td style='width:86px;color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;'>胜平负 1X2</td>"
-            f"        <td style='padding:3px 0;'>竞彩 <b>{_fmt_odds(a1['jc_odds'], 2)}</b> (变 {_fmt_deltas(a1['jc_delta_init'], 2)}) ｜ 平博 <b>{_fmt_odds(a1['pin_odds'], 3)}</b> (变 {_fmt_deltas(a1['pin_delta_init'], 3)})<br/>"
-            f"        <span style='color:#475569;'>公平概率 {_fmt_pcts(a1['pin_fair_probs'])} ｜ 竞彩返还 {_fmt_pcts(a1['jc_item_payouts'])}</span></td></tr>"
+            f"        <td style='padding:3px 0;'>竞彩 <b>{_fmt_odds(a1.get('jc_odds'), 2)}</b> (变 {_fmt_deltas(a1.get('jc_delta_init'), 2)}) ｜ 平博 <b>{_fmt_odds(a1.get('pin_odds'), 3)}</b> (变 {_fmt_deltas(a1.get('pin_delta_init'), 3)})<br/>"
+            f"        <span style='color:#475569;'>公平概率 {_fmt_pcts(a1.get('pin_fair_probs'))} ｜ 竞彩返还 {_fmt_pcts(a1.get('jc_item_payouts'))}</span></td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>让球盘</td>"
-            f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>竞彩({html.escape(ah['goal_line'] or '0')}) <b>{_fmt_odds(ah['jc_hhad_odds'], 2)}</b> ｜ 平博亚盘主线 <b>{html.escape(ma_txt)}</b><br/>"
-            f"        <span style='color:#475569;'>等价概率 {_fmt_pcts(ah['equiv_fair_probs'])} ｜ 竞彩返还 {_fmt_pcts(ah['jc_hhad_item_payouts'])}</span></td></tr>"
+            f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>竞彩({html.escape(ah.get('goal_line') or '0')}) <b>{_fmt_odds(ah.get('jc_hhad_odds'), 2)}</b> ｜ 平博亚盘主线 <b>{html.escape(ma_txt)}</b><br/>"
+            f"        <span style='color:#475569;'>等价概率 {_fmt_pcts(ah.get('equiv_fair_probs'))} ｜ 竞彩返还 {_fmt_pcts(ah.get('jc_hhad_item_payouts'))}</span></td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>大小/总进球</td>"
             f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>平博 <b>{html.escape(ou_txt)}</b> (大2.5: {pin_o25_txt}) ｜ 竞彩均值 <b>{jc_mean_txt}</b> (大2.5折算 {jc_o25_txt}){ttg_detail_line}{eg_extra}</td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>精确比分</td>"
             f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;color:#334155;'>Top8：{cs_line}{cs_highlights}</td></tr>"
             f"  </table>"
             f"  <ul style='margin:8px 0 0;padding-left:18px;font-size:12px;color:#475569;line-height:1.55;'>{sig_items}</ul>"
+            f"  {ai_box}"
             f"</div>"
         )
 

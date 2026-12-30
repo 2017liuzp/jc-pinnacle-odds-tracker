@@ -9,6 +9,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from ai_attribution import enrich_analyses_with_ai
 from emailer import send_email_report
 from jingcai_client import fetch_jingcai_matches
 from pinnacle_client import match_pinnacle_events
@@ -20,6 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 SNAP_DIR = DATA_DIR / "snapshots"
 HISTORY_FILE = DATA_DIR / "odds_history.json"
+AI_CACHE_FILE = DATA_DIR / "ai_cache.json"
 LATEST_JSON_FILE = DATA_DIR / "latest_analysis.json"
 REPORT_MD_FILE = BASE_DIR / "reports" / "latest_report.md"
 DOCS_HTML_FILE = BASE_DIR / "docs" / "index.html"
@@ -106,6 +108,8 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
             "analysis": analysis,
         })
 
+    analyses, ai_stats = enrich_analyses_with_ai(analyses, AI_CACHE_FILE)
+
     cutoff = (now_bj - timedelta(days=7)).timestamp()
     cleaned_history = {}
     for k, recs in history.items():
@@ -123,6 +127,7 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
         "updated_at": run_ts,
         "match_count": len(analyses),
         "pinnacle_matched": sum(1 for a in analyses if a["matched_pinnacle"]),
+        "ai_stats": ai_stats,
         "warnings": warnings,
         "analyses": analyses,
     })
@@ -142,7 +147,7 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
 
     print(
         f"[{run_hm} BJ] 完成：竞彩在售 {len(analyses)} 场，"
-        f"匹配平博 {sum(1 for a in analyses if a['matched_pinnacle'])} 场，变化 {changed_count} 场"
+        f"匹配平博 {sum(1 for a in analyses if a['matched_pinnacle'])} 场，变化 {changed_count} 场 · AI归因：{ai_stats['note']}"
     )
 
     if send_email is None:

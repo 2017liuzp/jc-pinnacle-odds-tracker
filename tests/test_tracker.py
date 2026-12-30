@@ -105,5 +105,80 @@ class TestTracker(unittest.TestCase):
         self.assertEqual(parsed[0]["hhad"], [2.40, 3.18, 2.45])
 
 
+import tempfile
+from pathlib import Path
+import ai_attribution as ai_attr
+
+
+class TestAiAttribution(unittest.TestCase):
+    def test_selective_ai_attribution_and_cache(self):
+        anomalous = {
+            "match_key": "周三005_纽卡斯尔_诺丁汉",
+            "match_num": "周三005",
+            "league": "英超",
+            "home": "纽卡斯尔",
+            "away": "诺丁汉",
+            "kickoff_str": "12-31 03:30",
+            "pinnacle_teams": "Newcastle United vs Nottingham Forest",
+            "1x2": {
+                "pin_odds": [2.10, 3.60, 3.50],
+                "pin_delta_init": [0.12, -0.05, -0.15],
+                "pin_delta_prev": [0.09, -0.04, -0.10],
+                "pin_prob_delta_pct": [-2.8, 0.5, 2.3],
+                "pin_fair_probs": [0.46, 0.27, 0.27],
+                "jc_odds": [1.69, 3.55, 3.76],
+                "jc_delta_init": [-0.08, 0.0, 0.10],
+                "jc_item_payouts": [0.78, 0.96, 1.01],
+                "signals": ["内外盘背离：竞彩主胜急降而平博未跟"],
+            },
+            "handicap": {"goal_line": "-1", "pin_main_ah": {"line": -0.5, "home": 2.05, "away": 1.85}, "ah_movement": {"init_line": -0.75, "cur_line": -0.5, "line_diff": 0.25}, "signals": []},
+            "totals": {"pin_ou25": {"line": 2.5, "over": 1.85, "under": 2.00}, "jc_implied_mean_goals": 2.85, "signals": []},
+            "correct_score": {"top_scores": []},
+            "risk": {"risk_score": 72, "risk_level": "高风险", "factors": ["平博退盘"]},
+        }
+        normal = {
+            "match_key": "周三002_曼联_桑德兰",
+            "match_num": "周三002",
+            "league": "英超",
+            "home": "曼联",
+            "away": "桑德兰",
+            "kickoff_str": "12-31 03:30",
+            "1x2": {"pin_odds": [1.56, 4.50, 5.80], "pin_delta_init": [0.0, 0.0, 0.0], "pin_delta_prev": [0.0, 0.0, 0.0], "pin_prob_delta_pct": [0.0, 0.0, 0.0], "signals": []},
+            "handicap": {"goal_line": "-1", "pin_main_ah": {"line": -1.0, "home": 1.95, "away": 1.97}, "ah_movement": {"init_line": -1.0, "cur_line": -1.0, "line_diff": 0.0}, "signals": []},
+            "totals": {"signals": []},
+            "correct_score": {"top_scores": []},
+            "risk": {"risk_score": 23, "risk_level": "低风险", "factors": []},
+        }
+
+        ok_anom, _, reasons = ai_attr.detect_attribution_triggers(anomalous)
+        ok_norm, _, _ = ai_attr.detect_attribution_triggers(normal)
+        self.assertTrue(ok_anom)
+        self.assertFalse(ok_norm)
+        self.assertTrue(any("急剧变盘" in r for r in reasons))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "ai_cache.json"
+            with patch.dict(os.environ, {"DASHSCOPE_API_KEY": "sk-test", "AI_ATTR_MAX_MATCHES": "2"}, clear=False):
+                with patch("ai_attribution._call_dashscope_search", return_value=("主队主力中卫伤停，退盘有基本面支撑。", "千问联网(qwen3.7-plus)")) as mock_ds:
+                    _, st1 = ai_attr.enrich_analyses_with_ai([anomalous, normal], cache_file, now_ts=10000.0)
+                    self.assertEqual(st1["called"], 1)
+                    self.assertEqual(st1["triggered"], 1)
+                    self.assertIn("ai_attribution", anomalous)
+                    self.assertNotIn("ai_attribution", normal)
+                    self.assertFalse(anomalous["ai_attribution"]["cached"])
+                    mock_ds.assert_called_once()
+
+                    # 30 分钟后无新大幅变盘 -> 命中缓存不重复调用
+                    anomalous.pop("ai_attribution")
+                    _, st2 = ai_attr.enrich_analyses_with_ai([anomalous, normal], cache_file, now_ts=11800.0)
+                    self.assertEqual(st2["called"], 0)
+                    self.assertEqual(st2["cached"], 1)
+                    self.assertTrue(anomalous["ai_attribution"]["cached"])
+
+            html_body = emailer.build_email_html("2026-12-30 21:10", [anomalous])
+            self.assertIn("AI 异动归因", html_body)
+            self.assertIn("主队主力中卫伤停", html_body)
+
+
 if __name__ == "__main__":
     unittest.main()
