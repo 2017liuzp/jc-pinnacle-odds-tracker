@@ -145,7 +145,8 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
     if not key:
         return None, ""
     workspace = _env("DASHSCOPE_WORKSPACE", "trial")
-    model = _env("QWEN_SEARCH_MODEL") or _env("QWEN_MODEL", "qwen3.7-plus")
+    primary = _env("QWEN_SEARCH_MODEL") or _env("QWEN_MODEL", "qwen3.7-plus")
+    models = list(dict.fromkeys([primary, "qwen-plus", "qwen3.5-plus", "qwen-flash", "qwen-turbo"]))
     endpoints: list[str] = []
     if re.fullmatch(r"trial|(?:llm|ws)-[a-z0-9-]+", workspace):
         endpoints.append(f"https://{workspace}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation")
@@ -153,44 +154,54 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
 
     last_err = ""
     for url in endpoints:
-        payload = {
-            "model": model,
-            "input": {"messages": [{"role": "user", "content": [{"text": prompt}]}]},
-            "parameters": {
-                "enable_thinking": False,
-                "max_tokens": 400,
-                "enable_search": True,
-                "search_options": {
-                    "forced_search": True,
-                    "enable_source": True,
-                    "enable_citation": False,
-                    "search_strategy": "turbo",
+        for model in models:
+            payload = {
+                "model": model,
+                "input": {"messages": [{"role": "user", "content": [{"text": prompt}]}]},
+                "parameters": {
+                    "enable_thinking": False,
+                    "max_tokens": 400,
+                    "enable_search": True,
+                    "search_options": {
+                        "forced_search": True,
+                        "enable_source": True,
+                        "enable_citation": False,
+                        "search_strategy": "turbo",
+                    },
                 },
-            },
-        }
-        try:
-            data = _post_json(url, {"Authorization": f"Bearer {key}"}, payload)
-        except Exception as exc:
-            last_err = str(exc)
-            continue
-        choices = ((data.get("output") or {}).get("choices") or [])
-        if choices:
-            content = ((choices[0].get("message") or {}).get("content") or [])
-            if isinstance(content, list):
-                txt = "".join(str(c.get("text") or "") for c in content if isinstance(c, dict)).strip()
-                if txt:
-                    return txt, f"千问联网({model})"
-            elif isinstance(content, str) and content.strip():
-                return content.strip(), f"千问联网({model})"
-        txt = ((data.get("output") or {}).get("text") or "").strip()
-        if txt:
-            return txt, f"千问联网({model})"
-        last_err = "千问返回为空"
+            }
+            try:
+                data = _post_json(url, {"Authorization": f"Bearer {key}"}, payload)
+            except Exception as exc:
+                last_err = f"{model}: {exc}"
+                continue
+            choices = ((data.get("output") or {}).get("choices") or [])
+            if choices:
+                content = ((choices[0].get("message") or {}).get("content") or [])
+                if isinstance(content, list):
+                    txt = "".join(str(c.get("text") or "") for c in content if isinstance(c, dict)).strip()
+                    if txt:
+                        return txt, f"千问联网({model})"
+                elif isinstance(content, str) and content.strip():
+                    return content.strip(), f"千问联网({model})"
+            txt = ((data.get("output") or {}).get("text") or "").strip()
+            if txt:
+                return txt, f"千问联网({model})"
+            last_err = f"{model}: 返回为空"
     return None, last_err or "千问调用失败"
 
 
 def _call_openai_compat(prompt: str) -> tuple[str | None, str]:
     candidates = []
+    if _env("DASHSCOPE_API_KEY"):
+        ws = _env("DASHSCOPE_WORKSPACE", "trial")
+        if re.fullmatch(r"trial|(?:llm|ws)-[a-z0-9-]+", ws):
+            candidates.append((
+                "MINIMAX",
+                f"https://{ws}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions",
+                _env("DASHSCOPE_API_KEY"),
+                _env("MINIMAX_MODEL", "MiniMax-M2.5"),
+            ))
     if _env("QINIU_API_KEY"):
         candidates.append((
             "QINIU",
@@ -220,6 +231,7 @@ def _call_openai_compat(prompt: str) -> tuple[str | None, str]:
             _env("OPENAI_MODEL", "gpt-4.1-mini"),
         ))
 
+    last_err = ""
     for name, url, key, model in candidates:
         try:
             payload = {
@@ -234,9 +246,10 @@ def _call_openai_compat(prompt: str) -> tuple[str | None, str]:
                 txt = ((choices[0].get("message") or {}).get("content") or "").strip()
                 if txt:
                     return txt, f"{name}({model}·未联网)"
-        except Exception:
+        except Exception as exc:
+            last_err = f"{name}: {exc}"
             continue
-    return None, ""
+    return None, last_err
 
 
 def enrich_analyses_with_ai(
@@ -304,10 +317,12 @@ def enrich_analyses_with_ai(
                     err_msg = res_info
             except Exception as exc:
                 err_msg = str(exc)
-        if not summary and has_compat:
+        if not summary and (has_compat or has_dashscope):
             summary, res_info = _call_openai_compat(_build_prompt(a, reasons, with_search=False))
             if summary:
                 source = res_info
+            elif res_info and res_info not in err_msg:
+                err_msg = (err_msg + " | " + res_info).strip(" | ")
 
         if summary:
             called += 1
