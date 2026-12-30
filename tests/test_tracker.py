@@ -51,7 +51,11 @@ class TestTracker(unittest.TestCase):
             "ou_lines": [{"line": 2.5, "over": 1.78, "under": 2.10, "is_alt": False}],
             "main_ou": {"line": 2.5, "over": 1.78, "under": 2.10, "is_alt": False},
             "ou_25": {"line": 2.5, "over": 1.78, "under": 2.10, "is_alt": False},
-            "correct_score": {"1:0": 8.5, "2:0": 7.4, "1:1": 8.2},
+            "exact_goals": {"0": 11.0, "1": 5.0, "2": 3.6, "3": 3.8, "4": 5.8, "5": 10.5, "6+": 18.0},
+            "correct_score": {
+                "1:0": 7.5, "2:0": 7.4, "1:1": 8.2, "2:1": 8.6,
+                "0:0": 11.5, "3:0": 12.0, "3:1": 13.5, "0:1": 14.0, "2:2": 18.0,
+            },
         }
         init_rec = {
             "jc": {"had": [1.49, 4.20, 5.20], "hhad": [2.45, 3.20, 2.40], "ttg": {}, "crs": {}},
@@ -66,11 +70,17 @@ class TestTracker(unittest.TestCase):
         self.assertLess(hc["jc_hhad_item_payouts"][1], 0.80)
         self.assertTrue(any("内外盘背离" in s for s in res["1x2"]["signals"]))
         self.assertGreaterEqual(res["risk"]["risk_score"], 35)
+        self.assertEqual(len(res["totals"]["ttg_buckets"]), 8)
+        self.assertEqual(len(res["correct_score"]["top_scores"]), 8)
+        self.assertTrue(res["correct_score"]["best_value_scores"])
 
         html_body = emailer.build_email_html("2026-12-30 20:40", [res])
         self.assertIn("曼联 vs 桑德兰", html_body)
         self.assertIn("胜平负 1X2", html_body)
-        self.assertIn("精确比分", html_body)
+        self.assertIn("0~7+档", html_body)
+        self.assertIn("平博Exact", html_body)
+        self.assertIn("Top8", html_body)
+        self.assertIn("性价比最高", html_body)
 
         mock_smtp = MagicMock()
         with patch.dict(os.environ, {"QQ_EMAIL": "a@qq.com", "QQ_AUTH_CODE": "secret", "TO_EMAIL": "b@qq.com"}, clear=False):

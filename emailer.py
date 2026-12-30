@@ -75,13 +75,46 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
         o25 = tot.get("pin_ou25") or tot.get("pin_main_ou")
         ou_txt = f"{o25['line']:g}球: 大 {o25['over']:.3f} / 小 {o25['under']:.3f}" if o25 else "—"
 
-        cs_parts = []
-        for s in (cs.get("top_scores") or [])[:5]:
-            p_s = f"平博{s['pin_odd']}({s['pin_fair_prob']}%)" if s.get("pin_odd") else "平博—"
-            j_s = f"竞{s['jc_odd']}" if s.get("jc_odd") else "竞—"
-            pay_s = f"[{s['jc_item_payout'] * 100:.0f}%]" if s.get("jc_item_payout") else ""
-            cs_parts.append(f"{html.escape(s['score'])}:{p_s}/{j_s}{pay_s}")
-        cs_line = " ｜ ".join(cs_parts) if cs_parts else "暂无"
+        # 竞彩 0~7+ 球逐档（若平博有 Exact Total Goals 则同栏对比）
+        ttg_parts = []
+        for b in tot.get("ttg_buckets") or []:
+            delta_s = f"({b['jc_delta']:+.2f})" if b.get("jc_delta") and abs(b["jc_delta"]) >= 0.05 else ""
+            if b.get("pin_odd"):
+                pay_s = f"[{b['jc_item_payout'] * 100:.0f}%]" if b.get("jc_item_payout") else ""
+                ttg_parts.append(f"{html.escape(b['label'])}:平{b['pin_odd']}({b['pin_fair_prob']}%)/竞{b['jc_odd']}{delta_s}{pay_s}")
+            else:
+                ttg_parts.append(f"{html.escape(b['label'])}:{b['jc_odd']}{delta_s}({b['jc_prob']}%)")
+        ttg_detail_line = ""
+        if ttg_parts:
+            ttg_detail_line = f"<br/><span style='color:#475569;font-size:11.5px;'>0~7+档：{' | '.join(ttg_parts)}</span>"
+        pin_eg = tot.get("pin_exact_goals") or []
+        eg_extra = ""
+        if pin_eg:
+            eg_items = [f"{html.escape(x['label'])}球:{x['odd']}({x['fair_prob']}%)" for x in pin_eg]
+            eg_extra = f"<br/><span style='color:#0369a1;font-size:11.5px;'>平博Exact：{' | '.join(eg_items)}</span>"
+        elif len(tot.get("pin_ou_lines") or []) > 1:
+            ou_items = [f"大{x['line']:g}:{x['over']:.2f}({x['over_prob']}%)" for x in tot["pin_ou_lines"] if x.get("over_prob")]
+            if ou_items:
+                eg_extra = f"<br/><span style='color:#0369a1;font-size:11.5px;'>平博盘口线：{' | '.join(ou_items)}</span>"
+
+        def _fmt_sc_list(rows: list[dict]) -> str:
+            parts = []
+            for s in rows:
+                p_s = f"平{s['pin_odd']}({s['pin_fair_prob']}%)" if s.get("pin_odd") else "平—"
+                j_s = f"竞{s['jc_odd']}" if s.get("jc_odd") else "竞—"
+                pay_s = f"[{s['jc_item_payout'] * 100:.0f}%]" if s.get("jc_item_payout") else ""
+                parts.append(f"{html.escape(s['score'])}:{p_s}/{j_s}{pay_s}")
+            return " ｜ ".join(parts)
+
+        top_cs = cs.get("top_scores") or []
+        cs_line = _fmt_sc_list(top_cs[:8]) if top_cs else "暂无"
+        best_cs = cs.get("best_value_scores") or []
+        sup_cs = cs.get("heavily_suppressed_scores") or []
+        cs_highlights = ""
+        if best_cs:
+            cs_highlights += f"<br/><span style='color:#047857;font-size:11.5px;'><b>性价比最高：</b>{_fmt_sc_list(best_cs)}</span>"
+        if sup_cs:
+            cs_highlights += f"<br/><span style='color:#b91c1c;font-size:11.5px;'><b>压水最狠：</b>{_fmt_sc_list(sup_cs)}</span>"
 
         sigs = (a1.get("signals") or []) + (ah.get("signals") or []) + (tot.get("signals") or [])
         sig_items = "".join(f"<li style='margin:2px 0;'>{html.escape(x)}</li>" for x in (sigs or r.get("factors") or []))
@@ -107,9 +140,9 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>竞彩({html.escape(ah['goal_line'] or '0')}) <b>{_fmt_odds(ah['jc_hhad_odds'], 2)}</b> ｜ 平博亚盘主线 <b>{html.escape(ma_txt)}</b><br/>"
             f"        <span style='color:#475569;'>等价概率 {_fmt_pcts(ah['equiv_fair_probs'])} ｜ 竞彩返还 {_fmt_pcts(ah['jc_hhad_item_payouts'])}</span></td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>大小/总进球</td>"
-            f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>平博 <b>{html.escape(ou_txt)}</b> (大2.5: {pin_o25_txt}) ｜ 竞彩均值 <b>{jc_mean_txt}</b> (大2.5折算 {jc_o25_txt})</td></tr>"
+            f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>平博 <b>{html.escape(ou_txt)}</b> (大2.5: {pin_o25_txt}) ｜ 竞彩均值 <b>{jc_mean_txt}</b> (大2.5折算 {jc_o25_txt}){ttg_detail_line}{eg_extra}</td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>精确比分</td>"
-            f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;color:#334155;'>{cs_line}</td></tr>"
+            f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;color:#334155;'>Top8：{cs_line}{cs_highlights}</td></tr>"
             f"  </table>"
             f"  <ul style='margin:8px 0 0;padding-left:18px;font-size:12px;color:#475569;line-height:1.55;'>{sig_items}</ul>"
             f"</div>"

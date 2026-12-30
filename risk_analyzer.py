@@ -211,12 +211,35 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
     jc_ttg = jc.get("ttg") or {}
     ou_25 = pin.get("ou_25")
     main_ou = pin.get("main_ou")
+    ou_lines = pin.get("ou_lines") or []
+    exact_goals = pin.get("exact_goals") or {}
 
     pin_over25 = None
     if ou_25:
         probs, _ = devig_list([ou_25["over"], ou_25["under"]])
         if probs:
             pin_over25 = probs[0]
+
+    pin_ou_summary = []
+    for ln in ou_lines:
+        if ln.get("line") in (1.5, 2.0, 2.25, 2.5, 2.75, 3.0, 3.5):
+            ps, _ = devig_list([ln["over"], ln["under"]])
+            pin_ou_summary.append({
+                "line": ln["line"],
+                "over": ln["over"],
+                "under": ln["under"],
+                "over_prob": round(ps[0] * 100.0, 1) if ps else None,
+            })
+
+    pin_eg_probs, pin_eg_payout = devig_dict(exact_goals)
+    pin_exact_goals = [
+        {
+            "label": k,
+            "odd": exact_goals[k],
+            "fair_prob": round(pin_eg_probs[k] * 100.0, 1) if k in pin_eg_probs else None,
+        }
+        for k in sorted(exact_goals.keys(), key=lambda x: (int(x.rstrip("+")) if x.rstrip("+").isdigit() else 99, x))
+    ]
 
     ttg_probs, ttg_payout = devig_dict(jc_ttg)
     jc_over25 = None
@@ -243,6 +266,25 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
         if k in init_ttg and abs(jc_ttg[k] - init_ttg[k]) >= 0.05
     }
 
+    ordered_ttg = ["0球", "1球", "2球", "3球", "4球", "5球", "6球", "7+球"]
+    ttg_buckets: list[dict] = []
+    for lbl in ordered_ttg:
+        if lbl not in jc_ttg:
+            continue
+        pin_key = lbl.rstrip("球")
+        pin_odd = exact_goals.get(pin_key)
+        pin_p = pin_eg_probs.get(pin_key)
+        jc_odd = jc_ttg[lbl]
+        ttg_buckets.append({
+            "label": lbl,
+            "jc_odd": jc_odd,
+            "jc_prob": round(ttg_probs[lbl] * 100.0, 1) if lbl in ttg_probs else None,
+            "jc_delta": round(jc_odd - init_ttg[lbl], 2) if lbl in init_ttg else None,
+            "pin_odd": pin_odd,
+            "pin_fair_prob": round(pin_p * 100.0, 1) if pin_p is not None else None,
+            "jc_item_payout": round(pin_p * jc_odd, 4) if pin_p is not None else None,
+        })
+
     signals: list[str] = []
     if pin_over25 is not None and jc_over25 is not None:
         gap = round((jc_over25 - pin_over25) * 100.0, 1)
@@ -255,13 +297,17 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
     return {
         "pin_main_ou": main_ou,
         "pin_ou25": ou_25,
+        "pin_ou_lines": pin_ou_summary,
         "pin_over25_prob": pin_over25,
         "pin_ou25_delta": pin_ou25_delta,
+        "pin_exact_goals": pin_exact_goals,
+        "pin_exact_goals_payout": pin_eg_payout,
         "jc_ttg_payout": ttg_payout,
         "jc_over25_prob": jc_over25,
         "jc_2_3_prob": jc_2_3_prob,
         "jc_implied_mean_goals": jc_mean_goals,
         "jc_ttg_deltas": jc_ttg_deltas,
+        "ttg_buckets": ttg_buckets,
         "signals": signals,
     }
 
@@ -275,9 +321,9 @@ def _calc_correct_score_analysis(jc: dict, pin: dict, init_rec: dict | None) -> 
     init_jc_crs = (init_rec or {}).get("jc", {}).get("crs") or {}
     init_pin_cs = (init_rec or {}).get("pinnacle", {}).get("correct_score") or {}
 
-    top_scores: list[dict] = []
+    all_rows: list[dict] = []
     if pin_cs_probs:
-        ranked = sorted(pin_cs_probs.items(), key=lambda kv: -kv[1])[:6]
+        ranked = sorted(pin_cs_probs.items(), key=lambda kv: -kv[1])
         for sc, p_fair in ranked:
             jc_odd = jc_crs.get(sc)
             pin_odd = pin_cs.get(sc)
@@ -285,7 +331,7 @@ def _calc_correct_score_analysis(jc: dict, pin: dict, init_rec: dict | None) -> 
             ev_val = _ev(p_fair, jc_odd)
             jc_delta = round(jc_odd - init_jc_crs[sc], 2) if (jc_odd and sc in init_jc_crs) else None
             pin_delta = round(pin_odd - init_pin_cs[sc], 3) if (pin_odd and sc in init_pin_cs) else None
-            top_scores.append({
+            all_rows.append({
                 "score": sc,
                 "pin_odd": pin_odd,
                 "pin_fair_prob": round(p_fair * 100.0, 2),
@@ -296,9 +342,9 @@ def _calc_correct_score_analysis(jc: dict, pin: dict, init_rec: dict | None) -> 
                 "pin_delta": pin_delta,
             })
     elif jc_crs_probs:
-        for sc, p_jc in sorted(jc_crs_probs.items(), key=lambda kv: -kv[1])[:6]:
+        for sc, p_jc in sorted(jc_crs_probs.items(), key=lambda kv: -kv[1]):
             jc_odd = jc_crs.get(sc)
-            top_scores.append({
+            all_rows.append({
                 "score": sc,
                 "pin_odd": None,
                 "pin_fair_prob": None,
@@ -309,12 +355,21 @@ def _calc_correct_score_analysis(jc: dict, pin: dict, init_rec: dict | None) -> 
                 "pin_delta": None,
             })
 
-    # 识别竞彩压水最狠的前2个常见比分
-    suppressed = [
-        row for row in top_scores
-        if row["jc_item_payout"] is not None and row["jc_item_payout"] < 0.78
+    top_scores = all_rows[:8]
+
+    # 竞彩性价比最高（在平博公平概率 >= 1.5% 的常见比分中挑单项返还率最高）
+    best_value = [
+        row for row in all_rows
+        if row["jc_item_payout"] is not None and (row["pin_fair_prob"] or 0) >= 1.5
     ]
-    suppressed.sort(key=lambda r: r["jc_item_payout"])
+    best_value.sort(key=lambda r: (-r["jc_item_payout"], -(r["pin_fair_prob"] or 0)))
+
+    # 竞彩压水最狠（在平博公平概率 >= 2.0% 的常见比分中挑单项返还率 < 78% 最低者）
+    suppressed = [
+        row for row in all_rows
+        if row["jc_item_payout"] is not None and row["jc_item_payout"] < 0.78 and (row["pin_fair_prob"] or 0) >= 2.0
+    ]
+    suppressed.sort(key=lambda r: (r["jc_item_payout"], -(r["pin_fair_prob"] or 0)))
 
     return {
         "pin_cs_payout": pin_cs_payout,
@@ -322,7 +377,8 @@ def _calc_correct_score_analysis(jc: dict, pin: dict, init_rec: dict | None) -> 
         "pin_score_count": len(pin_cs),
         "jc_score_count": len(jc_crs),
         "top_scores": top_scores,
-        "heavily_suppressed_scores": suppressed[:2],
+        "best_value_scores": best_value[:3],
+        "heavily_suppressed_scores": suppressed[:3],
     }
 
 

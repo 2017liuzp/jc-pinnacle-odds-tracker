@@ -92,16 +92,31 @@ def build_markdown_report(run_time_bj: str, analyses: list[dict], warnings: list
             lines.append(
                 f"   - 竞彩总进球预期均值：`{tot['jc_implied_mean_goals']:.2f} 球` | 2~3球占比 `{(tot['jc_2_3_prob'] or 0)*100:.1f}%` | 大2.5折算 `{(tot['jc_over25_prob'] or 0)*100:.1f}%`"
             )
+        if tot.get("ttg_buckets"):
+            b_txts = [
+                f"{b['label']}:{'平'+str(b['pin_odd'])+'/' if b.get('pin_odd') else ''}竞{b['jc_odd']}({b['jc_prob']}%)"
+                for b in tot["ttg_buckets"]
+            ]
+            lines.append(f"   - 0~7+球各档：`{' | '.join(b_txts)}`")
+        if tot.get("pin_exact_goals"):
+            eg_txts = [f"{x['label']}球:{x['odd']}({x['fair_prob']}%)" for x in tot["pin_exact_goals"]]
+            lines.append(f"   - 平博 Exact Total Goals：`{' | '.join(eg_txts)}`")
         if tot["signals"]:
             lines.append(f"   - 信号：{'；'.join(tot['signals'])}")
 
-        lines.append(f"4. **精确比分对比 Top 6 (Correct Score)**")
+        lines.append(f"4. **精确比分对比 Top 8 (Correct Score)**")
         if cs["top_scores"]:
             for sc in cs["top_scores"]:
                 p_txt = f"平博 {sc['pin_odd']}({sc['pin_fair_prob']}%)" if sc["pin_odd"] else "平博 —"
                 j_txt = f"竞彩 {sc['jc_odd']}" if sc["jc_odd"] else "竞彩 —"
                 pay_txt = f"返还 {sc['jc_item_payout']*100:.1f}%" if sc["jc_item_payout"] else ""
                 lines.append(f"   - `{sc['score']}`：{p_txt} vs {j_txt} {pay_txt}".rstrip())
+            if cs.get("best_value_scores"):
+                bv_txt = "、".join(f"`{x['score']}`(竞{x['jc_odd']}/平{x['pin_odd']}·返还{x['jc_item_payout']*100:.0f}%)" for x in cs["best_value_scores"])
+                lines.append(f"   - 性价比最高：{bv_txt}")
+            if cs.get("heavily_suppressed_scores"):
+                sp_txt = "、".join(f"`{x['score']}`(竞{x['jc_odd']}/平{x['pin_odd']}·返还{x['jc_item_payout']*100:.0f}%)" for x in cs["heavily_suppressed_scores"])
+                lines.append(f"   - 压水最狠：{sp_txt}")
         else:
             lines.append("   - 暂无比分对照数据")
 
@@ -134,6 +149,23 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
             cs_rows_clean.append(f"<tr><td>{html.escape(s['score'])}</td><td>{pin_col}</td><td>{jc_col}</td><td>{pay_col}</td></tr>")
         cs_table = "".join(cs_rows_clean) or "<tr><td colspan='4'>暂无数据</td></tr>"
 
+        ttg_html = " | ".join(
+            f"{html.escape(b['label'])}:{b['jc_odd']}({b['jc_prob']}%)"
+            for b in (tot.get("ttg_buckets") or [])
+        )
+        eg_html = " | ".join(
+            f"{html.escape(x['label'])}球:{x['odd']}({x['fair_prob']}%)"
+            for x in (tot.get("pin_exact_goals") or [])
+        )
+        bv_html = "、".join(
+            f"{html.escape(x['score'])}(返{x['jc_item_payout']*100:.0f}%)"
+            for x in (cs.get("best_value_scores") or [])
+        )
+        sp_html = "、".join(
+            f"{html.escape(x['score'])}(返{x['jc_item_payout']*100:.0f}%)"
+            for x in (cs.get("heavily_suppressed_scores") or [])
+        )
+
         all_sigs = a1["signals"] + ah["signals"] + tot["signals"]
         sig_html = "".join(f"<li>{html.escape(x)}</li>" for x in (all_sigs or r["factors"]))
 
@@ -165,10 +197,14 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
               <div class="box-title">大小球与总进球</div>
               <div>平博: <b>{html.escape(ou_txt)}</b> (大2.5: {f"{tot['pin_over25_prob']*100:.1f}%" if tot.get('pin_over25_prob') else '—'})</div>
               <div>竞彩均值: <b>{f"{tot['jc_implied_mean_goals']:.2f}球" if tot.get('jc_implied_mean_goals') else '—'}</b> · 2~3球 {f"{tot['jc_2_3_prob']*100:.1f}%" if tot.get('jc_2_3_prob') else '—'}</div>
+              {f'<div style="font-size:11.5px;color:#475569;">0~7+档: {ttg_html}</div>' if ttg_html else ''}
+              {f'<div style="font-size:11.5px;color:#0369a1;">平博Exact: {eg_html}</div>' if eg_html else ''}
             </div>
             <div class="box">
-              <div class="box-title">精确比分 Top 6</div>
+              <div class="box-title">精确比分 Top 8</div>
               <table class="mini-tb"><tr><th>比分</th><th>平博(概率)</th><th>竞彩</th><th>返还</th></tr>{cs_table}</table>
+              {f'<div style="font-size:11.5px;color:#047857;margin-top:4px;"><b>性价比最高:</b> {bv_html}</div>' if bv_html else ''}
+              {f'<div style="font-size:11.5px;color:#b91c1c;"><b>压水最狠:</b> {sp_html}</div>' if sp_html else ''}
             </div>
           </div>
           <ul class="signals">{sig_html}</ul>

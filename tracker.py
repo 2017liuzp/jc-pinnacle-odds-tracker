@@ -76,6 +76,7 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
                 "three_way_handicap": (pin or {}).get("three_way_handicap"),
                 "main_ou": (pin or {}).get("main_ou"),
                 "ou_25": (pin or {}).get("ou_25"),
+                "exact_goals": (pin or {}).get("exact_goals"),
                 "correct_score": (pin or {}).get("correct_score"),
             },
         }
