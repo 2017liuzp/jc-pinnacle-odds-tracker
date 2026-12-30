@@ -153,14 +153,45 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
             cs_rows_clean.append(f"<tr><td>{html.escape(s['score'])}</td><td>{pin_col}</td><td>{jc_col}</td><td>{pay_col}</td></tr>")
         cs_table = "".join(cs_rows_clean) or "<tr><td colspan='4'>暂无数据</td></tr>"
 
-        ttg_html = " | ".join(
-            f"{html.escape(b['label'])}:{b['jc_odd']}({b['jc_prob']}%)"
-            for b in (tot.get("ttg_buckets") or [])
+        ttg_buckets = tot.get("ttg_buckets") or []
+        top2 = tot.get("top2_goal_buckets") or []
+        best_g = tot.get("best_goal_buckets") or []
+        sup_g = tot.get("suppressed_goal_buckets") or []
+        t2_pill = ""
+        if top2:
+            t2_p = sum((b["pin_fair_prob"] if b.get("pin_fair_prob") is not None else (b.get("jc_prob") or 0.0)) for b in top2)
+            t2_pill = f"<span style='background:#eff6ff;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;'>核心 {'+'.join(b['label'] for b in top2)} ({t2_p:.1f}%)</span>"
+        bg_pill = (
+            f"<span style='background:#ecfdf5;color:#047857;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;'>值博 {' '.join(b['label']+'['+str(round(b['jc_item_payout']*100))+'%]' for b in best_g)}</span>"
+            if best_g else ""
         )
-        eg_html = " | ".join(
-            f"{html.escape(x['label'])}球:{x['odd']}({x['fair_prob']}%)"
-            for x in (tot.get("pin_exact_goals") or [])
+        sg_pill = (
+            f"<span style='background:#fef2f2;color:#b91c1c;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;'>砍水 {' '.join(b['label']+'['+str(round(b['jc_item_payout']*100))+'%]' for b in sup_g)}</span>"
+            if sup_g else ""
         )
+        ttg_focus_html = f"<div style='margin:4px 0;'>{t2_pill}{bg_pill}{sg_pill}</div>" if (t2_pill or bg_pill or sg_pill) else ""
+
+        ttg_table_html = ""
+        if ttg_buckets:
+            th_c, jc_c, pin_c = [], [], []
+            pin_eg_map = {x["label"]: x for x in (tot.get("pin_exact_goals") or [])}
+            has_6p = "6+" in pin_eg_map
+            for b in ttg_buckets:
+                is_t2 = bool(b.get("is_top2"))
+                th_c.append(f"<th style='padding:2px;font-size:10.5px;border:1px solid #e2e8f0;background:{'#eff6ff' if is_t2 else '#f1f5f9'};color:{'#1d4ed8' if is_t2 else '#475569'};'>{html.escape(b['label'])}</th>")
+                jc_c.append(f"<td style='padding:2px;font-size:11px;border:1px solid #e2e8f0;text-align:center;'><b>{b['jc_odd']}</b></td>")
+                if b["label"] in ("6球", "7+球") and has_6p:
+                    if b["label"] == "6球":
+                        eg6 = pin_eg_map["6+"]
+                        pin_c.append(f"<td colspan='2' style='padding:2px;font-size:10px;border:1px solid #e2e8f0;text-align:center;color:#475569;'>6+平{eg6['odd']}({eg6['fair_prob']}%)</td>")
+                elif b.get("pin_odd"):
+                    pay = b.get("jc_item_payout") or 0.0
+                    pc = "#047857;font-weight:700" if pay >= 0.88 else ("#b91c1c;font-weight:700" if pay < 0.78 else "#475569")
+                    pin_c.append(f"<td style='padding:2px;font-size:10px;border:1px solid #e2e8f0;text-align:center;'>平{b['pin_odd']}<br/><span style='color:{pc};'>{pay*100:.0f}%</span></td>")
+                else:
+                    pin_c.append(f"<td style='padding:2px;font-size:10px;border:1px solid #e2e8f0;text-align:center;color:#64748b;'>{b.get('jc_prob','—')}%</td>")
+            ttg_table_html = f"<table style='width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px;'><tr>{''.join(th_c)}</tr><tr>{''.join(jc_c)}</tr><tr>{''.join(pin_c)}</tr></table>"
+
         bv_html = "、".join(
             f"{html.escape(x['score'])}(返{x['jc_item_payout']*100:.0f}%)"
             for x in (cs.get("best_value_scores") or [])
@@ -208,8 +239,7 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
               <div class="box-title">大小球与总进球</div>
               <div>平博: <b>{html.escape(ou_txt)}</b> (大2.5: {f"{tot['pin_over25_prob']*100:.1f}%" if tot.get('pin_over25_prob') else '—'})</div>
               <div>竞彩均值: <b>{f"{tot['jc_implied_mean_goals']:.2f}球" if tot.get('jc_implied_mean_goals') else '—'}</b> · 2~3球 {f"{tot['jc_2_3_prob']*100:.1f}%" if tot.get('jc_2_3_prob') else '—'}</div>
-              {f'<div style="font-size:11.5px;color:#475569;">0~7+档: {ttg_html}</div>' if ttg_html else ''}
-              {f'<div style="font-size:11.5px;color:#0369a1;">平博Exact: {eg_html}</div>' if eg_html else ''}
+              {ttg_focus_html}{ttg_table_html}
             </div>
             <div class="box">
               <div class="box-title">精确比分 Top 8</div>

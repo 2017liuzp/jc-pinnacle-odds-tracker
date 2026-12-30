@@ -77,9 +77,8 @@ class TestTracker(unittest.TestCase):
         html_body = emailer.build_email_html("2026-12-30 20:40", [res])
         self.assertIn("曼联 vs 桑德兰", html_body)
         self.assertIn("胜平负 1X2", html_body)
-        self.assertIn("0~7+档", html_body)
-        self.assertIn("平博Exact", html_body)
-        self.assertIn("Top8", html_body)
+        self.assertIn("核心：", html_body)
+        self.assertIn("6+平18.0", html_body)
         self.assertIn("性价比最高", html_body)
 
         mock_smtp = MagicMock()

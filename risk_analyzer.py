@@ -285,6 +285,24 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
             "jc_item_payout": round(pin_p * jc_odd, 4) if pin_p is not None else None,
         })
 
+    # 标出概率最高的前 2 个核心进球数档位
+    ranked_goals = sorted(
+        ttg_buckets,
+        key=lambda b: -(b["pin_fair_prob"] if b["pin_fair_prob"] is not None else (b["jc_prob"] or 0.0)),
+    )
+    top2_labels = {b["label"] for b in ranked_goals[:2]}
+    for b in ttg_buckets:
+        b["is_top2"] = b["label"] in top2_labels
+    top2_goal_buckets = [b for b in ttg_buckets if b["is_top2"]]
+    best_goal_buckets = sorted(
+        [b for b in ttg_buckets if b.get("jc_item_payout") is not None and b["jc_item_payout"] >= 0.88],
+        key=lambda b: -b["jc_item_payout"],
+    )[:3]
+    suppressed_goal_buckets = sorted(
+        [b for b in ttg_buckets if b.get("jc_item_payout") is not None and b["jc_item_payout"] < 0.78],
+        key=lambda b: b["jc_item_payout"],
+    )[:3]
+
     signals: list[str] = []
     if pin_over25 is not None and jc_over25 is not None:
         gap = round((jc_over25 - pin_over25) * 100.0, 1)
@@ -308,6 +326,9 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
         "jc_implied_mean_goals": jc_mean_goals,
         "jc_ttg_deltas": jc_ttg_deltas,
         "ttg_buckets": ttg_buckets,
+        "top2_goal_buckets": top2_goal_buckets,
+        "best_goal_buckets": best_goal_buckets,
+        "suppressed_goal_buckets": suppressed_goal_buckets,
         "signals": signals,
     }
 

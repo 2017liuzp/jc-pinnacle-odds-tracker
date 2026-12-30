@@ -75,46 +75,134 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
         o25 = tot.get("pin_ou25") or tot.get("pin_main_ou")
         ou_txt = f"{o25.get('line', 2.5):g}球: 大 {o25['over']:.3f} / 小 {o25['under']:.3f}" if o25 else "—"
 
-        # 竞彩 0~7+ 球逐档（若平博有 Exact Total Goals 则同栏对比）
-        ttg_parts = []
-        for b in tot.get("ttg_buckets") or []:
-            delta_s = f"({b['jc_delta']:+.2f})" if b.get("jc_delta") and abs(b["jc_delta"]) >= 0.05 else ""
-            if b.get("pin_odd"):
-                pay_s = f"[{b['jc_item_payout'] * 100:.0f}%]" if b.get("jc_item_payout") else ""
-                ttg_parts.append(f"{html.escape(b['label'])}:平{b['pin_odd']}({b['pin_fair_prob']}%)/竞{b['jc_odd']}{delta_s}{pay_s}")
-            else:
-                ttg_parts.append(f"{html.escape(b['label'])}:{b['jc_odd']}{delta_s}({b['jc_prob']}%)")
-        ttg_detail_line = ""
-        if ttg_parts:
-            ttg_detail_line = f"<br/><span style='color:#475569;font-size:11.5px;'>0~7+档：{' | '.join(ttg_parts)}</span>"
-        pin_eg = tot.get("pin_exact_goals") or []
-        eg_extra = ""
-        if pin_eg:
-            eg_items = [f"{html.escape(x['label'])}球:{x['odd']}({x['fair_prob']}%)" for x in pin_eg]
-            eg_extra = f"<br/><span style='color:#0369a1;font-size:11.5px;'>平博Exact：{' | '.join(eg_items)}</span>"
+        # 重点标签 + 紧凑 8 列对比表（告别纯文本刷屏）
+        ttg_buckets = tot.get("ttg_buckets") or []
+        top2 = tot.get("top2_goal_buckets") or []
+        best_g = tot.get("best_goal_buckets") or []
+        sup_g = tot.get("suppressed_goal_buckets") or []
+
+        focus_pills: list[str] = []
+        if top2:
+            t2_prob = sum((b["pin_fair_prob"] if b.get("pin_fair_prob") is not None else (b.get("jc_prob") or 0.0)) for b in top2)
+            t2_lbl = "+".join(b["label"] for b in top2)
+            focus_pills.append(
+                f"<span style='display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;'>"
+                f"核心：{html.escape(t2_lbl)} ({t2_prob:.1f}%)</span>"
+            )
+        if best_g:
+            bg_txt = " ".join(f"{b['label']}[{b['jc_item_payout']*100:.0f}%]" for b in best_g)
+            focus_pills.append(
+                f"<span style='display:inline-block;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;'>"
+                f"值博：{html.escape(bg_txt)}</span>"
+            )
+        if sup_g:
+            sg_txt = " ".join(f"{b['label']}[{b['jc_item_payout']*100:.0f}%]" for b in sup_g)
+            focus_pills.append(
+                f"<span style='display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;'>"
+                f"砍水：{html.escape(sg_txt)}</span>"
+            )
+        ttg_focus_line = f"<div style='margin:4px 0;'>{''.join(focus_pills)}</div>" if focus_pills else ""
+
+        ttg_table = ""
+        if ttg_buckets:
+            th_cells, jc_cells, pin_cells = [], [], []
+            pin_eg_map = {x["label"]: x for x in (tot.get("pin_exact_goals") or [])}
+            has_6plus = "6+" in pin_eg_map
+            for b in ttg_buckets:
+                is_t2 = bool(b.get("is_top2"))
+                th_bg = "#eff6ff" if is_t2 else "#f8fafc"
+                th_col = "#1d4ed8" if is_t2 else "#475569"
+                th_cells.append(
+                    f"<th style='padding:3px 2px;background:{th_bg};color:{th_col};border:1px solid #e2e8f0;font-size:11px;text-align:center;'>{html.escape(b['label'])}</th>"
+                )
+                d_val = b.get("jc_delta")
+                d_mark = ""
+                if d_val is not None and abs(d_val) >= 0.05:
+                    d_mark = f"<span style='color:#059669;'>↓</span>" if d_val < 0 else f"<span style='color:#dc2626;'>↑</span>"
+                jc_cells.append(
+                    f"<td style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:11px;background:{'#f8fbff' if is_t2 else '#ffffff'};'>"
+                    f"<b>{b['jc_odd']}</b>{d_mark}</td>"
+                )
+                if b["label"] in ("6球", "7+球") and has_6plus:
+                    if b["label"] == "6球":
+                        eg6 = pin_eg_map["6+"]
+                        pin_cells.append(
+                            f"<td colspan='2' style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10.5px;color:#475569;'>"
+                            f"6+平{eg6['odd']}({eg6['fair_prob']}%)</td>"
+                        )
+                elif b.get("pin_odd"):
+                    pay = b.get("jc_item_payout") or 0.0
+                    p_col = "#047857;font-weight:700" if pay >= 0.88 else ("#b91c1c;font-weight:700" if pay < 0.78 else "#475569")
+                    pin_cells.append(
+                        f"<td style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10.5px;line-height:1.35;'>"
+                        f"<span style='color:#64748b;'>平{b['pin_odd']}</span><br/><span style='color:{p_col};'>{pay*100:.0f}%</span></td>"
+                    )
+                else:
+                    pin_cells.append(
+                        f"<td style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10.5px;color:#64748b;'>{b.get('jc_prob', '—')}%</td>"
+                    )
+            ttg_table = (
+                f"<table role='presentation' style='width:100%;border-collapse:collapse;margin-top:4px;table-layout:fixed;'>"
+                f"<tr>{''.join(th_cells)}</tr>"
+                f"<tr>{''.join(jc_cells)}</tr>"
+                f"<tr>{''.join(pin_cells)}</tr>"
+                f"</table>"
+            )
         elif len(tot.get("pin_ou_lines") or []) > 1:
             ou_items = [f"大{x['line']:g}:{x['over']:.2f}({x['over_prob']}%)" for x in tot["pin_ou_lines"] if x.get("over_prob")]
             if ou_items:
-                eg_extra = f"<br/><span style='color:#0369a1;font-size:11.5px;'>平博盘口线：{' | '.join(ou_items)}</span>"
+                ttg_table = f"<div style='color:#0369a1;font-size:11.5px;margin-top:3px;'>平博盘口线：{' | '.join(ou_items)}</div>"
 
-        def _fmt_sc_list(rows: list[dict]) -> str:
+        def _fmt_sc_badges(rows: list[dict]) -> str:
             parts = []
             for s in rows:
-                p_s = f"平{s['pin_odd']}({s['pin_fair_prob']}%)" if s.get("pin_odd") else "平—"
+                p_s = f"平{s['pin_odd']}" if s.get("pin_odd") else "平—"
                 j_s = f"竞{s['jc_odd']}" if s.get("jc_odd") else "竞—"
-                pay_s = f"[{s['jc_item_payout'] * 100:.0f}%]" if s.get("jc_item_payout") else ""
-                parts.append(f"{html.escape(s['score'])}:{p_s}/{j_s}{pay_s}")
-            return " ｜ ".join(parts)
+                pay_s = f" {s['jc_item_payout'] * 100:.0f}%" if s.get("jc_item_payout") else ""
+                parts.append(f"{html.escape(s['score'])}({j_s}/{p_s}{pay_s})")
+            return " · ".join(parts)
 
         top_cs = cs.get("top_scores") or []
-        cs_line = _fmt_sc_list(top_cs[:8]) if top_cs else "暂无"
         best_cs = cs.get("best_value_scores") or []
         sup_cs = cs.get("heavily_suppressed_scores") or []
-        cs_highlights = ""
+        cs_pills = []
         if best_cs:
-            cs_highlights += f"<br/><span style='color:#047857;font-size:11.5px;'><b>性价比最高：</b>{_fmt_sc_list(best_cs)}</span>"
+            cs_pills.append(
+                f"<span style='display:inline-block;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;margin-bottom:3px;'>"
+                f"性价比最高：{_fmt_sc_badges(best_cs)}</span>"
+            )
         if sup_cs:
-            cs_highlights += f"<br/><span style='color:#b91c1c;font-size:11.5px;'><b>压水最狠：</b>{_fmt_sc_list(sup_cs)}</span>"
+            cs_pills.append(
+                f"<span style='display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;margin-bottom:3px;'>"
+                f"压水最狠：{_fmt_sc_badges(sup_cs)}</span>"
+            )
+        cs_pills_html = f"<div style='margin-bottom:4px;'>{''.join(cs_pills)}</div>" if cs_pills else ""
+
+        cs_grid_html = "暂无"
+        if top_cs:
+            grid_rows = []
+            cells_8 = top_cs[:8]
+            for start in (0, 4):
+                row_slice = cells_8[start : start + 4]
+                if not row_slice:
+                    continue
+                tds = []
+                for s in row_slice:
+                    pay = s.get("jc_item_payout")
+                    pay_txt = f"{pay*100:.0f}%" if pay is not None else "—"
+                    pay_col = "#047857" if (pay is not None and pay >= 0.85) else ("#b91c1c" if (pay is not None and pay < 0.78) else "#475569")
+                    pin_s = f"平{s['pin_odd']}({s['pin_fair_prob']}%)" if s.get("pin_odd") else "平—"
+                    jc_s = f"竞{s['jc_odd']}" if s.get("jc_odd") else "竞—"
+                    tds.append(
+                        f"<td style='width:25%;padding:4px 5px;border:1px solid #e2e8f0;background:#f8fafc;font-size:11px;line-height:1.35;'>"
+                        f"<b style='font-size:12px;color:#0f172a;'>{html.escape(s['score'])}</b> "
+                        f"<span style='float:right;color:{pay_col};font-weight:700;'>{pay_txt}</span><br/>"
+                        f"<span style='color:#475569;'>{jc_s} / {pin_s}</span></td>"
+                    )
+                while len(tds) < 4:
+                    tds.append("<td style='width:25%;border:1px solid #e2e8f0;background:#f8fafc;'></td>")
+                grid_rows.append(f"<tr>{''.join(tds)}</tr>")
+            cs_grid_html = f"<table role='presentation' style='width:100%;border-collapse:collapse;table-layout:fixed;'>{''.join(grid_rows)}</table>"
 
         sigs = (a1.get("signals") or []) + (ah.get("signals") or []) + (tot.get("signals") or [])
         sig_items = "".join(f"<li style='margin:2px 0;'>{html.escape(x)}</li>" for x in (sigs or r.get("factors") or []))
@@ -149,10 +237,10 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>让球盘</td>"
             f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>竞彩({html.escape(ah.get('goal_line') or '0')}) <b>{_fmt_odds(ah.get('jc_hhad_odds'), 2)}</b> ｜ 平博亚盘主线 <b>{html.escape(ma_txt)}</b><br/>"
             f"        <span style='color:#475569;'>等价概率 {_fmt_pcts(ah.get('equiv_fair_probs'))} ｜ 竞彩返还 {_fmt_pcts(ah.get('jc_hhad_item_payouts'))}</span></td></tr>"
-            f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>大小/总进球</td>"
-            f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>平博 <b>{html.escape(ou_txt)}</b> (大2.5: {pin_o25_txt}) ｜ 竞彩均值 <b>{jc_mean_txt}</b> (大2.5折算 {jc_o25_txt}){ttg_detail_line}{eg_extra}</td></tr>"
-            f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>精确比分</td>"
-            f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;color:#334155;'>Top8：{cs_line}{cs_highlights}</td></tr>"
+            f"    <tr><td style='color:#64748b;font-weight:600;padding:4px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>大小/总进球</td>"
+            f"        <td style='padding:4px 0;border-top:1px solid #f1f5f9;'>平博 <b>{html.escape(ou_txt)}</b> (大2.5: {pin_o25_txt}) ｜ 竞彩均值 <b>{jc_mean_txt}</b> (大2.5折算 {jc_o25_txt}){ttg_focus_line}{ttg_table}</td></tr>"
+            f"    <tr><td style='color:#64748b;font-weight:600;padding:4px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>精确比分</td>"
+            f"        <td style='padding:4px 0;border-top:1px solid #f1f5f9;color:#334155;'>{cs_pills_html}{cs_grid_html}</td></tr>"
             f"  </table>"
             f"  <ul style='margin:8px 0 0;padding-left:18px;font-size:12px;color:#475569;line-height:1.55;'>{sig_items}</ul>"
             f"  {ai_box}"
