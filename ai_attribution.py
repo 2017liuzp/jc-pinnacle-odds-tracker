@@ -15,7 +15,9 @@ import os
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -76,6 +78,9 @@ def _needs_refresh(cached_entry: dict | None, analysis: dict, now_ts: float, coo
     age = now_ts - float(cached_entry.get("ts") or 0)
     if age >= cooldown_min * 60:
         return True
+    # 若旧缓存是未联网模式，10分钟后自动重新尝试联网检索升级
+    if "未联网" in str(cached_entry.get("source") or "") and age >= 600:
+        return True
     # 若在冷却期内平博又发生明显二次变盘，立即重新归因
     old_pin = cached_entry.get("pin_odds") or []
     cur_pin = (analysis.get("1x2") or {}).get("pin_odds") or []
@@ -89,18 +94,79 @@ def _needs_refresh(cached_entry: dict | None, analysis: dict, now_ts: float, coo
     return False
 
 
-def _build_prompt(analysis: dict, reasons: list[str], with_search: bool) -> str:
+def fetch_google_news_headlines(analysis: dict, limit: int = 5) -> list[str]:
+    """免费抓取 Google News RSS 中关于该场比赛的最新伤停/首发/阵型新闻标题。"""
+    pin_teams = str(analysis.get("pinnacle_teams") or "").strip()
+    if " vs " in pin_teams.lower():
+        parts = re.split(r"\s+vs\.?\s+", pin_teams, maxsplit=1, flags=re.IGNORECASE)
+        query = f"{parts[0]} {parts[1]} team news injury lineup"
+        hl, gl, ceid = "en-GB", "GB", "GB:en"
+    else:
+        home = str(analysis.get("home") or "").strip()
+        away = str(analysis.get("away") or "").strip()
+        if not home or not away:
+            return []
+        if re.search(r"[A-Za-z]{3,}", home + away):
+            query = f"{home} {away} team news injury lineup"
+            hl, gl, ceid = "en-GB", "GB", "GB:en"
+        else:
+            query = f"{home} {away} 伤停 首发 战意"
+            hl, gl, ceid = "zh-CN", "CN", "CN:zh-Hans"
+
+    url = (
+        "https://news.google.com/rss/search?q="
+        + urllib.parse.quote(query)
+        + f"&hl={hl}&gl={gl}&ceid={ceid}"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; FootballOddsMonitor/1.0)",
+            "Accept": "application/rss+xml, application/xml, text/xml",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = resp.read()
+        root = ET.fromstring(raw)
+    except Exception:
+        return []
+
+    headlines: list[str] = []
+    for item in root.findall("./channel/item"):
+        title = (item.findtext("title") or "").strip()
+        pub_date = (item.findtext("pubDate") or "").strip()
+        if not title:
+            continue
+        pub_short = " ".join(pub_date.split()[:4]) if pub_date else ""
+        line = f"[{pub_short}] {title}" if pub_short else title
+        headlines.append(line)
+        if len(headlines) >= limit:
+            break
+    return headlines
+
+
+def _build_prompt(
+    analysis: dict,
+    reasons: list[str],
+    with_search: bool,
+    news_headlines: list[str] | None = None,
+) -> str:
     a1 = analysis.get("1x2") or {}
     ah = analysis.get("handicap") or {}
     tot = analysis.get("totals") or {}
     risk = analysis.get("risk") or {}
     ma = ah.get("pin_main_ah") or {}
     ma_txt = f"主{ma['line']:+g}@{ma['home']:.3f}/{ma['away']:.3f}" if ma else "无"
-    search_inst = (
-        "请联网查询该场比赛最新的官方首发预期、主力伤停、停赛、轮换或赛程战意，"
-        if with_search
-        else "当前无联网权限，请仅依据以下盘口异动数据做谨慎的微观结构归因，严禁编造伤停新闻；"
-    )
+    if with_search:
+        search_inst = "请联网查询该场比赛最新的官方首发预期、主力伤停、停赛、轮换或赛程战意，"
+        news_block = ""
+    elif news_headlines:
+        search_inst = "请结合下方实时联网抓取的最新赛事新闻标题分析基本面（仅可引用下方真实资讯，严禁编造列表以外的伤停），"
+        news_block = "\n最新联网检索资讯：\n" + "\n".join(f"- {h}" for h in news_headlines)
+    else:
+        search_inst = "当前无联网权限且未检索到相关资讯，请仅依据以下盘口异动数据做谨慎的微观结构归因，严禁编造伤停新闻；"
+        news_block = ""
     return (
         f"你是足球盘口风控分析师。{search_inst}"
         f"用80~120字中文给出结论，说明：\n"
@@ -114,10 +180,11 @@ def _build_prompt(analysis: dict, reasons: list[str], with_search: bool) -> str:
         f"平博亚盘主线：{ma_txt}；竞彩让球({ah.get('goal_line')})：{ah.get('jc_hhad_odds')}\n"
         f"平博2.5球：{tot.get('pin_ou25')}；竞彩总进球均值：{tot.get('jc_implied_mean_goals')}\n"
         f"系统风险分：{risk.get('risk_score')}（{risk.get('risk_level')}）"
+        f"{news_block}"
     )
 
 
-def _post_json(url: str, headers: dict[str, str], payload: dict, timeout: int = 25) -> dict:
+def _post_json(url: str, headers: dict[str, str], payload: dict, timeout: int = 40) -> dict:
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(
         url,
@@ -146,7 +213,7 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
         return None, ""
     workspace = _env("DASHSCOPE_WORKSPACE", "trial")
     primary = _env("QWEN_SEARCH_MODEL") or _env("QWEN_MODEL", "qwen3.7-plus")
-    models = list(dict.fromkeys([primary, "qwen-plus", "qwen3.5-plus", "qwen-flash", "qwen-turbo"]))
+    models = list(dict.fromkeys([primary, "qwen-plus", "qwen3.5-plus", "qwen-flash"]))
     endpoints: list[str] = []
     if re.fullmatch(r"trial|(?:llm|ws)-[a-z0-9-]+", workspace):
         endpoints.append(f"https://{workspace}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation")
@@ -154,6 +221,7 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
 
     last_err = ""
     for url in endpoints:
+        got_http_response = False
         for model in models:
             payload = {
                 "model": model,
@@ -172,8 +240,11 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
             }
             try:
                 data = _post_json(url, {"Authorization": f"Bearer {key}"}, payload)
+                got_http_response = True
             except Exception as exc:
                 last_err = f"{model}: {exc}"
+                if "HTTP 4" in str(exc):
+                    got_http_response = True
                 continue
             choices = ((data.get("output") or {}).get("choices") or [])
             if choices:
@@ -188,10 +259,12 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
             if txt:
                 return txt, f"千问联网({model})"
             last_err = f"{model}: 返回为空"
+        if got_http_response:
+            break
     return None, last_err or "千问调用失败"
 
 
-def _call_openai_compat(prompt: str) -> tuple[str | None, str]:
+def _call_openai_compat(prompt: str, has_web_news: bool = False) -> tuple[str | None, str]:
     candidates = []
     if _env("DASHSCOPE_API_KEY"):
         ws = _env("DASHSCOPE_WORKSPACE", "trial")
@@ -231,6 +304,7 @@ def _call_openai_compat(prompt: str) -> tuple[str | None, str]:
             _env("OPENAI_MODEL", "gpt-4.1-mini"),
         ))
 
+    tag = "+GoogleNews联网" if has_web_news else "·未联网"
     last_err = ""
     for name, url, key, model in candidates:
         try:
@@ -245,7 +319,7 @@ def _call_openai_compat(prompt: str) -> tuple[str | None, str]:
             if choices:
                 txt = ((choices[0].get("message") or {}).get("content") or "").strip()
                 if txt:
-                    return txt, f"{name}({model}·未联网)"
+                    return txt, f"{name}({model}{tag})"
         except Exception as exc:
             last_err = f"{name}: {exc}"
             continue
@@ -318,7 +392,11 @@ def enrich_analyses_with_ai(
             except Exception as exc:
                 err_msg = str(exc)
         if not summary and (has_compat or has_dashscope):
-            summary, res_info = _call_openai_compat(_build_prompt(a, reasons, with_search=False))
+            news_headlines = fetch_google_news_headlines(a)
+            summary, res_info = _call_openai_compat(
+                _build_prompt(a, reasons, with_search=False, news_headlines=news_headlines),
+                has_web_news=bool(news_headlines),
+            )
             if summary:
                 source = res_info
             elif res_info and res_info not in err_msg:

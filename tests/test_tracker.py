@@ -178,6 +178,71 @@ class TestAiAttribution(unittest.TestCase):
             self.assertIn("AI 异动归因", html_body)
             self.assertIn("主队主力中卫伤停", html_body)
 
+    def test_google_news_rss_fallback_and_offline_cache_refresh(self):
+        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Forest team news v NUFC as double injury concern confirmed - Shields Gazette</title>
+            <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+          </item>
+          <item>
+            <title>Predicted lineup and team news - Yahoo Sports</title>
+            <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+          </item>
+        </channel></rss>"""
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return rss_xml
+
+        anomalous = {
+            "match_key": "周三003_诺丁汉_纽卡斯尔",
+            "match_num": "周三003",
+            "league": "英超",
+            "home": "诺丁汉",
+            "away": "纽卡斯尔",
+            "kickoff_str": "12-31 03:30",
+            "pinnacle_teams": "Nottingham Forest vs Newcastle United",
+            "1x2": {"pin_odds": [3.55, 3.60, 2.15], "pin_delta_init": [0.10, 0.0, -0.05], "pin_delta_prev": [0.10, 0.0, 0.0], "pin_prob_delta_pct": [0.7, 0.0, -0.5], "signals": []},
+            "handicap": {"goal_line": "+1", "pin_main_ah": {"line": 0.25, "home": 2.02, "away": 1.88}, "ah_movement": {}, "signals": []},
+            "totals": {"signals": []},
+            "correct_score": {"top_scores": []},
+            "risk": {"risk_score": 72, "risk_level": "高风险", "factors": []},
+        }
+
+        with patch("urllib.request.urlopen", return_value=_FakeResp()):
+            headlines = ai_attr.fetch_google_news_headlines(anomalous)
+        self.assertEqual(len(headlines), 2)
+        self.assertIn("double injury concern", headlines[0])
+
+        captured_prompts = []
+        def _fake_compat(prompt, has_web_news=False):
+            captured_prompts.append((prompt, has_web_news))
+            tag = "+GoogleNews联网" if has_web_news else "·未联网"
+            return "客胜回升结合新闻存在伤停疑虑。", f"MINIMAX(MiniMax-M2.5{tag})"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "ai_cache.json"
+            # 先写入一条 15 分钟前的未联网旧缓存，应触发自动刷新
+            cache_file.write_text(
+                '{"周三003_诺丁汉_纽卡斯尔": {"ts": 10000.0, "summary": "未联网分析", "source": "MINIMAX(MiniMax-M2.5·未联网)", "pin_odds": [3.55, 3.60, 2.15], "ah_line": 0.25}}',
+                encoding="utf-8",
+            )
+            with patch.dict(os.environ, {"DASHSCOPE_API_KEY": "sk-test", "AI_ATTR_MAX_MATCHES": "2"}, clear=False):
+                with patch("ai_attribution._call_dashscope_search", return_value=(None, "qwen3.7-plus: HTTP 403")), \
+                     patch("ai_attribution.fetch_google_news_headlines", return_value=headlines), \
+                     patch("ai_attribution._call_openai_compat", side_effect=_fake_compat):
+                    _, st = ai_attr.enrich_analyses_with_ai([anomalous], cache_file, now_ts=10900.0)
+                    self.assertEqual(st["called"], 1)
+                    self.assertEqual(st["cached"], 0)
+                    self.assertEqual(anomalous["ai_attribution"]["source"], "MINIMAX(MiniMax-M2.5+GoogleNews联网)")
+                    self.assertTrue(captured_prompts[0][1])
+                    self.assertIn("double injury concern", captured_prompts[0][0])
+
 
 if __name__ == "__main__":
     unittest.main()
