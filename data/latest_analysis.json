@@ -1,12 +1,15 @@
 {
-  "updated_at": "2026-12-30T21:47:03+08:00",
+  "updated_at": "2026-12-30T21:47:27+08:00",
   "match_count": 9,
   "pinnacle_matched": 9,
   "ai_stats": {
-    "triggered": 0,
+    "triggered": 5,
     "called": 0,
-    "cached": 0,
-    "note": "未配置 AI 密钥，跳过归因"
+    "cached": 2,
+    "errors": [
+      "qwen-turbo: HTTP 404(InvalidParameter: Model not exist.) | MINIMAX: The read operation timed out"
+    ],
+    "note": "触发 5 场（新调用 0 · 复用缓存 2 · 异常: qwen-turbo: HTTP 404(InvalidParameter: Model not exist.) | MINIMAX: The read operation timed out）"
   },
   "warnings": [],
   "analyses": [
@@ -618,9 +621,9 @@
           -0.023
         ],
         "pin_delta_prev": [
-          -0.03,
-          -0.01,
-          0.005
+          0.0,
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": [
           -0.84,
@@ -1143,8 +1146,8 @@
         ],
         "jc_delta_prev": [
           0.0,
-          0.08,
-          -0.03
+          0.0,
+          0.0
         ],
         "pin_delta_init": [
           0.11,
@@ -2141,6 +2144,15 @@
           "竞彩让平被严重压水(返还73.4%)",
           "竞彩比分 2:2、2:1、1:0 返还低于78%，慎追热门单比分"
         ]
+      },
+      "ai_attribution": {
+        "summary": "纽卡斯尔 vs 诺丁汉，平博1X2急剧变盘（客胜升0.1）但无实质基本面支撑（未联网无法获取伤停/轮换信息），系统风险分72分，高风险，变盘或由市场热钱驱动。平博主胜2.01与竞彩主胜1.69价差高达0.32，竞彩让球(-1)深开3.5防范主胜大胜。操作提示：竞彩主胜赔率异常低存在诱盘风险，建议避坑竞彩低主胜，谨慎关注平博亚盘主-0.5或大球2.5_over。",
+        "source": "MINIMAX(MiniMax-M2.5·未联网)",
+        "reasons": [
+          "平博1X2急剧变盘(赔率变动0.100/概率变动0.7%)",
+          "高风险场次(72分)"
+        ],
+        "cached": true
       }
     },
     {
@@ -3278,8 +3290,8 @@
           -0.015
         ],
         "pin_delta_prev": [
-          -0.02,
-          0.03,
+          0.0,
+          0.0,
           0.0
         ],
         "pin_prob_delta_pct": [
@@ -3762,6 +3774,14 @@
           "竞彩让负被严重压水(返还77.5%)",
           "竞彩比分 2:3、1:3、1:2 返还低于78%，慎追热门单比分"
         ]
+      },
+      "ai_attribution": {
+        "summary": "本场变盘缺乏实质基本面支撑（无伤停/轮换/战意信息），可能为市场情绪驱动。平博负赔1.699与竞彩1.42价差显著，竞彩负赔过低或反映风险控制严苛，叠加系统高风险（60分），建议规避切尔西胜选项；若做套利，可关注平博主+0.75或竞彩让球+1的主队不败，但需严格止损。",
+        "source": "MINIMAX(MiniMax-M2.5·未联网)",
+        "reasons": [
+          "高风险场次(60分)"
+        ],
+        "cached": true
       }
     },
     {
@@ -3823,9 +3843,9 @@
           -0.03
         ],
         "pin_delta_prev": [
-          0.03,
           0.0,
-          -0.02
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": [
           -0.36,
