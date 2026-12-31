@@ -406,13 +406,13 @@ def _calc_correct_score_analysis(jc: dict, pin: dict, init_rec: dict | None) -> 
 def _calc_risk_assessment(a_1x2: dict, a_hc: dict, a_tot: dict, a_cs: dict) -> dict:
     pin_probs = a_1x2.get("pin_fair_probs")
     pin_odds = a_1x2.get("pin_odds")
-    jc_odds = a_1x2.get("jc_odds")
     labels = ("主胜", "平局", "客胜")
 
     if not pin_probs or not pin_odds:
         return {
             "risk_score": 50,
             "risk_level": "中风险(缺平博对照)",
+            "market_tag": "",
             "favorite": None,
             "favorite_prob": None,
             "upset_risk_prob": None,
@@ -425,69 +425,86 @@ def _calc_risk_assessment(a_1x2: dict, a_hc: dict, a_tot: dict, a_cs: dict) -> d
     fav_pin_odd = pin_odds[fav_i]
     upset_prob = round(1.0 - fav_prob, 4)
 
-    score = 15
+    # 1) 纯客观基础爆冷分：按平博去水不胜率连续映射（胜率>60%默认<35低风险，无硬台阶跳变）
+    score = round(max(8.0, upset_prob * 100.0 - 5.0))
     factors: list[str] = []
-
-    # 1) 热门自身不确定性（1.60~2.15 中浅盘高翻车率）
-    if 1.60 <= fav_pin_odd <= 2.15:
-        score += 25
-        factors.append(f"平博热门{fav_lbl}@{fav_pin_odd:.3f}处于1.60~2.15中浅盘高冷门区(非热门概率{upset_prob*100:.1f}%)")
-    elif fav_pin_odd > 2.15:
-        score += 35
-        factors.append(f"平博无绝对强胆({fav_lbl}@{fav_pin_odd:.3f}，非热门概率{upset_prob*100:.1f}%)")
+    if fav_prob >= 0.60:
+        factors.append(f"平博强热门{fav_lbl}@{fav_pin_odd:.3f}(真实胜率{fav_prob*100:.1f}%，客观冷门率{upset_prob*100:.1f}%)")
+    elif fav_prob >= 0.48:
+        factors.append(f"平博中浅盘热门{fav_lbl}@{fav_pin_odd:.3f}(真实胜率{fav_prob*100:.1f}%，客观冷门率{upset_prob*100:.1f}%)")
     else:
-        factors.append(f"平博强热门{fav_lbl}@{fav_pin_odd:.3f}(真实胜率{fav_prob*100:.1f}%)")
+        factors.append(f"平博均势无强胆({fav_lbl}@{fav_pin_odd:.3f}胜率仅{fav_prob*100:.1f}%，非热门率{upset_prob*100:.1f}%)")
 
-    # 2) 内外盘背离：竞彩对热门压水过狠或单边急降
-    item_payouts = a_1x2.get("jc_item_payouts")
-    if item_payouts and item_payouts[fav_i] < 0.83:
-        score += 12
-        factors.append(f"竞彩对热门{fav_lbl}压水过深(单项返还{item_payouts[fav_i]*100:.1f}%)，防过热负EV")
-
+    # 2) 外盘真实动态异动与亚盘阻力（真正改变爆冷概率的定价因子）
     jc_d = a_1x2.get("jc_delta_init")
     pin_d = a_1x2.get("pin_delta_init")
-    if jc_d and pin_d:
-        if jc_d[fav_i] <= -0.08 and pin_d[fav_i] >= 0:
-            score += 18
-            factors.append(f"内盘{fav_lbl}独降({jc_d[fav_i]:+.2f})而平博反升/不动({pin_d[fav_i]:+.3f})，典型内盘防守陷阱")
-        elif pin_d[fav_i] >= 0.05:
-            score += 18
-            factors.append(f"平博热门{fav_lbl}较初盘明显升水({pin_d[fav_i]:+.3f})，外盘资金不支持")
+    pin_drifted = bool(pin_d and pin_d[fav_i] >= 0.03)
+    inner_drop_outer_flat = bool(jc_d and pin_d and jc_d[fav_i] <= -0.08 and pin_d[fav_i] >= 0)
+    if inner_drop_outer_flat:
+        score += 15
+        factors.append(f"内盘{fav_lbl}独降({jc_d[fav_i]:+.2f})而平博反升/不动({pin_d[fav_i]:+.3f})，典型内盘过热背离")
+    elif pin_d and pin_d[fav_i] >= 0.05:
+        score += 15
+        factors.append(f"平博热门{fav_lbl}较初盘明显升水({pin_d[fav_i]:+.3f})，外盘资金不支持")
 
-    # 3) 亚盘阻力
     main_ah = a_hc.get("pin_main_ah")
+    fav_ah_water = None
     if main_ah:
         fav_ah_water = main_ah["home"] if fav_i == 0 else (main_ah["away"] if fav_i == 2 else None)
         if fav_ah_water and fav_ah_water >= 2.00:
-            score += 12
+            score += 10
             factors.append(f"平博亚盘主线({main_ah['line']:+g})热门方高水({fav_ah_water:.3f})，穿盘阻力大")
 
     ah_mv = a_hc.get("ah_movement")
+    ah_retreated = False
     if ah_mv and ah_mv["line_diff"] != 0:
-        # 让球方退盘则加风险
         if (fav_i == 0 and ah_mv["line_diff"] > 0) or (fav_i == 2 and ah_mv["line_diff"] < 0):
+            ah_retreated = True
             score += 15
             factors.append(f"平博亚盘主线退盘({ah_mv['init_line']:+g} -> {ah_mv['cur_line']:+g})")
 
-    # 4) 让球等价盘严重压水
+    # 3) 区分「高危诱盘」与「竞彩鸡肋盘」：竞彩单纯砍水不虚增爆冷分，仅在外盘本身脆弱/走弱时共振加分
+    market_tag = ""
+    item_payouts = a_1x2.get("jc_item_payouts")
+    if item_payouts and item_payouts[fav_i] < 0.835:
+        fav_pay = item_payouts[fav_i]
+        pin_weak = (
+            fav_prob <= 0.52
+            or pin_drifted
+            or ah_retreated
+            or inner_drop_outer_flat
+            or (fav_ah_water is not None and fav_ah_water >= 1.98)
+        )
+        if pin_weak:
+            market_tag = "高危诱盘"
+            score += 10
+            factors.append(
+                f"【高危诱盘】平博{fav_lbl}胜率仅{fav_prob*100:.1f}%(或外盘走弱)但竞彩仍深压至{fav_pay*100:.1f}%返还，防热门翻车，受让/冷门高返还侧更具价值"
+            )
+        else:
+            market_tag = "竞彩鸡肋盘"
+            factors.append(
+                f"【竞彩鸡肋盘】竞彩将热门{fav_lbl}砍至{fav_pay*100:.1f}%低返还(负EV)，但平博盘口稳健(胜率{fav_prob*100:.1f}%)：宜放弃单买竞彩低赔，勿凭价差盲目反买博冷"
+            )
+
+    # 4) 让球/比分抽水避坑提示（仅作性价比提醒，不虚增比赛爆冷分）
     hhad_payouts = a_hc.get("jc_hhad_item_payouts")
     if hhad_payouts and min(hhad_payouts) < 0.80:
         idx = hhad_payouts.index(min(hhad_payouts))
         lbl = ("让胜", "让平", "让负")[idx]
-        score += 8
-        factors.append(f"竞彩{lbl}被严重压水(返还{hhad_payouts[idx]*100:.1f}%)")
+        factors.append(f"竞彩{lbl}被严重压水(返还{hhad_payouts[idx]*100:.1f}%)，属低性价比抽水项")
 
-    # 5) 比分高风险压水
     if a_cs.get("heavily_suppressed_scores"):
         sc_txt = "、".join(r["score"] for r in a_cs["heavily_suppressed_scores"])
         factors.append(f"竞彩比分 {sc_txt} 返还低于78%，慎追热门单比分")
 
-    score = max(0, min(100, score))
+    score = max(0, min(100, int(score)))
     level = "高风险" if score >= 60 else ("中风险" if score >= 35 else "低风险")
 
     return {
         "risk_score": score,
         "risk_level": level,
+        "market_tag": market_tag,
         "favorite": fav_lbl,
         "favorite_prob": round(fav_prob * 100.0, 2),
         "upset_risk_prob": round(upset_prob * 100.0, 2),

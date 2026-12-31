@@ -68,6 +68,9 @@ def detect_attribution_triggers(analysis: dict) -> tuple[bool, int, list[str]]:
     if r_score >= 60:
         reasons.append(f"高风险场次({r_score}分)")
         priority += 20 + (r_score - 60)
+    if risk.get("market_tag") == "高危诱盘":
+        reasons.append("高危诱盘共振")
+        priority += 25
 
     return bool(reasons), priority, reasons
 
@@ -167,11 +170,12 @@ def _build_prompt(
     else:
         search_inst = "当前无联网权限且未检索到相关资讯，请仅依据以下盘口异动数据做谨慎的微观结构归因，严禁编造伤停新闻；"
         news_block = ""
+    tag_suffix = f" · {risk['market_tag']}" if risk.get("market_tag") else ""
     return (
         f"你是足球盘口风控分析师。{search_inst}"
         f"用80~120字中文给出结论，说明：\n"
         f"1) 是否有实质基本面（伤停/轮换/战意）支撑本次异动；\n"
-        f"2) 结合平博与竞彩价差，给出操作或避坑提示。\n\n"
+        f"2) 结合平博与竞彩价差给出提示（注意：若平博盘口稳健/深盘低水而仅竞彩压水，只代表买竞彩热门负EV不划算，勿凭价差盲目反买下盘；仅在平博浅盘高水、升水或退盘时才提示防冷）。\n\n"
         f"场次：{analysis.get('match_num')} {analysis.get('league')} {analysis.get('home')} vs {analysis.get('away')}（开球 {analysis.get('kickoff_str')}）\n"
         f"平博英文队名：{analysis.get('pinnacle_teams') or '未知'}\n"
         f"触发原因：{'；'.join(reasons)}\n"
@@ -179,7 +183,7 @@ def _build_prompt(
         f"竞彩1X2：{a1.get('jc_odds')}（较初盘 {a1.get('jc_delta_init')}），单项返还 {a1.get('jc_item_payouts')}\n"
         f"平博亚盘主线：{ma_txt}；竞彩让球({ah.get('goal_line')})：{ah.get('jc_hhad_odds')}\n"
         f"平博2.5球：{tot.get('pin_ou25')}；竞彩总进球均值：{tot.get('jc_implied_mean_goals')}\n"
-        f"系统风险分：{risk.get('risk_score')}（{risk.get('risk_level')}）"
+        f"系统风险分：{risk.get('risk_score')}（{risk.get('risk_level')}{tag_suffix}）"
         f"{news_block}"
     )
 

@@ -44,9 +44,10 @@ def build_markdown_report(run_time_bj: str, analyses: list[dict], warnings: list
         r = a["risk"]
         fav_txt = f"{r['favorite']} {r['favorite_prob']:.1f}% / 冷{r['upset_risk_prob']:.1f}%" if r.get("favorite") else "缺平博"
         sig = "；".join(a["1x2"]["signals"][:2]) if a["1x2"]["signals"] else "正常波动"
+        tag_txt = f" · `{r['market_tag']}`" if r.get("market_tag") else ""
         lines.append(
             f"| {a['match_num']} | {a['league']} | {a['home']} vs {a['away']} | {a['kickoff_str']} | "
-            f"**{r['risk_level']} ({r['risk_score']})** | {fav_txt} | {sig} |"
+            f"**{r['risk_level']} ({r['risk_score']})**{tag_txt} | {fav_txt} | {sig} |"
         )
     lines.append("")
 
@@ -56,10 +57,11 @@ def build_markdown_report(run_time_bj: str, analyses: list[dict], warnings: list
         ah = a["handicap"]
         tot = a["totals"]
         cs = a["correct_score"]
+        tag_txt = f" · `{r['market_tag']}`" if r.get("market_tag") else ""
         lines.append(f"---")
         lines.append(f"### {a['match_num']} {a['league']} · {a['home']} vs {a['away']}（{a['kickoff_str']}）")
         if a["matched_pinnacle"]:
-            lines.append(f"> 平博匹配：`{a['pinnacle_league']}` · `{a['pinnacle_teams']}` | 风险：**{r['risk_level']} ({r['risk_score']}分)**")
+            lines.append(f"> 平博匹配：`{a['pinnacle_league']}` · `{a['pinnacle_teams']}` | 风险：**{r['risk_level']} ({r['risk_score']}分)**{tag_txt}")
         else:
             lines.append(f"> 平博暂未匹配（仅展示竞彩水位） | 风险：**{r['risk_level']}**")
         lines.append("")
@@ -201,8 +203,19 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
             for x in (cs.get("heavily_suppressed_scores") or [])
         )
 
-        all_sigs = a1["signals"] + ah["signals"] + tot["signals"]
+        tagged_factors = [x for x in (r.get("factors") or []) if x.startswith("【")]
+        all_sigs = tagged_factors + a1["signals"] + ah["signals"] + tot["signals"]
         sig_html = "".join(f"<li>{html.escape(x)}</li>" for x in (all_sigs or r["factors"]))
+        mtag = r.get("market_tag") or ""
+        mtag_html = (
+            "<span style='margin-left:6px;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:700;background:#ffe4e6;color:#be123c;border:1px solid #fda4af;'>高危诱盘</span>"
+            if mtag == "高危诱盘"
+            else (
+                "<span style='margin-left:6px;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:600;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;'>竞彩鸡肋</span>"
+                if mtag == "竞彩鸡肋盘"
+                else ""
+            )
+        )
         ai_attr = a.get("ai_attribution")
         ai_html = ""
         if isinstance(ai_attr, dict) and ai_attr.get("summary"):
@@ -220,7 +233,7 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
               <strong>{html.escape(a['home'])} vs {html.escape(a['away'])}</strong>
               <span class="time">{html.escape(a['kickoff_str'])}</span>
             </div>
-            <span class="risk-pill" style="{badge_bg}">{html.escape(lvl)} · {r['risk_score']}分</span>
+            <div><span class="risk-pill" style="{badge_bg}">{html.escape(lvl)} · {r['risk_score']}分</span>{mtag_html}</div>
           </div>
           <div class="grid">
             <div class="box">

@@ -59,6 +59,14 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
         else:
             pill_style = "background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"
 
+        mtag = r.get("market_tag") or ""
+        if mtag == "高危诱盘":
+            mtag_pill = "<span style='margin-left:4px;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:700;background:#ffe4e6;color:#be123c;border:1px solid #fda4af;'>高危诱盘</span>"
+        elif mtag == "竞彩鸡肋盘":
+            mtag_pill = "<span style='margin-left:4px;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:600;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;'>竞彩鸡肋</span>"
+        else:
+            mtag_pill = ""
+
         fav_txt = f"{r['favorite']} {r['favorite_prob']:.1f}% / 冷{r['upset_risk_prob']:.1f}%" if r.get("favorite") else "缺平博"
         bg = "#ffffff" if idx % 2 == 0 else "#f8fafc"
         overview_rows.append(
@@ -66,7 +74,7 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             f"<td style='padding:6px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;font-weight:600;'>{html.escape(a['match_num'])}</td>"
             f"<td style='padding:6px 8px;border-bottom:1px solid #e2e8f0;'>{html.escape(a['league'])} · {html.escape(a['home'])} vs {html.escape(a['away'])}</td>"
             f"<td style='padding:6px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;'>{html.escape(fav_txt)}</td>"
-            f"<td style='padding:6px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;'><span style='padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;{pill_style}'>{html.escape(lvl)}({r['risk_score']})</span></td>"
+            f"<td style='padding:6px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;'><span style='padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;{pill_style}'>{html.escape(lvl)}({r['risk_score']})</span>{mtag_pill}</td>"
             f"</tr>"
         )
 
@@ -204,7 +212,8 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
                 grid_rows.append(f"<tr>{''.join(tds)}</tr>")
             cs_grid_html = f"<table role='presentation' style='width:100%;border-collapse:collapse;table-layout:fixed;'>{''.join(grid_rows)}</table>"
 
-        sigs = (a1.get("signals") or []) + (ah.get("signals") or []) + (tot.get("signals") or [])
+        tagged_factors = [x for x in (r.get("factors") or []) if x.startswith("【")]
+        sigs = tagged_factors + (a1.get("signals") or []) + (ah.get("signals") or []) + (tot.get("signals") or [])
         sig_items = "".join(f"<li style='margin:2px 0;'>{html.escape(x)}</li>" for x in (sigs or r.get("factors") or []))
 
         ai_attr = a.get("ai_attribution")
@@ -228,7 +237,7 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             f"    <strong style='color:#0369a1;font-size:13px;margin-right:6px;'>{html.escape(a['league'])}</strong>"
             f"    <strong style='font-size:14px;color:#0f172a;'>{html.escape(a['home'])} vs {html.escape(a['away'])}</strong>"
             f"    <span style='color:#64748b;font-size:12px;margin-left:6px;'>{html.escape(a['kickoff_str'])}</span>"
-            f"    <span style='float:right;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;{pill_style}'>{html.escape(lvl)} · {r['risk_score']}分</span>"
+            f"    <span style='float:right;'><span style='padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;{pill_style}'>{html.escape(lvl)} · {r['risk_score']}分</span>{mtag_pill}</span>"
             f"  </div>"
             f"  <table role='presentation' style='width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.6;'>"
             f"    <tr><td style='width:86px;color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;'>胜平负 1X2</td>"

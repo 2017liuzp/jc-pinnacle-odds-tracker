@@ -103,6 +103,53 @@ class TestTracker(unittest.TestCase):
         self.assertEqual(parsed[0]["had"], [1.39, 4.20, 5.50])
         self.assertEqual(parsed[0]["hhad"], [2.40, 3.18, 2.45])
 
+    def test_continuous_risk_and_shading_vs_trap_distinction(self):
+        # 1) 验证 1.59 与 1.60 之间连续平滑过渡，无硬台阶跳分
+        jc_base = {"key": "t1", "had": [1.45, 4.00, 5.20], "goal_line": "-1", "hhad": [2.40, 3.30, 2.40], "ttg": {}, "crs": {}}
+        r_159 = ra.analyze_match(jc_base, {"matchup_id": 1, "1x2": [1.59, 4.30, 5.80]})["risk"]["risk_score"]
+        r_160 = ra.analyze_match(jc_base, {"matchup_id": 1, "1x2": [1.60, 4.30, 5.80]})["risk"]["risk_score"]
+        self.assertLessEqual(abs(r_160 - r_159), 2)
+
+        # 2) 竞彩深压热门水但平博稳健 (-0.75 低水且微降水) -> 竞彩鸡肋盘，不虚增至高风险
+        jc_shade = {
+            "key": "周三008_伊普斯_切尔西", "match_num": "周三008", "league": "英超",
+            "home": "伊普斯", "away": "切尔西", "kickoff_str": "04:15",
+            "had": [5.10, 4.20, 1.42], "goal_line": "+1", "hhad": [2.35, 3.45, 2.36], "ttg": {}, "crs": {},
+        }
+        pin_solid = {
+            "matchup_id": 8, "home_en": "Ipswich Town", "away_en": "Chelsea",
+            "1x2": [5.13, 4.06, 1.699],
+            "main_ah": {"line": 0.75, "home": 2.03, "away": 1.901, "is_alt": False},
+            "ah_lines": [{"line": 0.75, "home": 2.03, "away": 1.901, "is_alt": False}],
+        }
+        init_solid = {"jc": {"had": [5.10, 4.20, 1.42]}, "pinnacle": {"1x2": [5.07, 4.01, 1.714], "main_ah": {"line": 0.75, "home": 2.01, "away": 1.91}}}
+        res_shade = ra.analyze_match(jc_shade, pin_solid, prev_rec=init_solid, init_rec=init_solid)
+        self.assertEqual(res_shade["risk"]["market_tag"], "竞彩鸡肋盘")
+        self.assertEqual(res_shade["risk"]["risk_level"], "中风险")
+        self.assertLess(res_shade["risk"]["risk_score"], 50)
+        ok_shade, _, _ = ai_attr.detect_attribution_triggers(res_shade)
+        self.assertFalse(ok_shade)
+
+        # 3) 竞彩深压热门水 + 平博浅盘高水/胜率<50% -> 高危诱盘，升入高风险并触发归因
+        jc_trap = {
+            "key": "周三005_纽卡_诺丁汉", "match_num": "周三005", "league": "英超",
+            "home": "纽卡斯尔", "away": "诺丁汉", "kickoff_str": "03:30",
+            "had": [1.69, 3.55, 3.76], "goal_line": "-1", "hhad": [3.50, 3.20, 1.85], "ttg": {}, "crs": {},
+        }
+        pin_weak = {
+            "matchup_id": 5, "home_en": "Newcastle United", "away_en": "Nottingham Forest",
+            "1x2": [2.01, 3.66, 3.92],
+            "main_ah": {"line": -0.5, "home": 2.01, "away": 1.909, "is_alt": False},
+            "ah_lines": [{"line": -0.5, "home": 2.01, "away": 1.909, "is_alt": False}],
+        }
+        res_trap = ra.analyze_match(jc_trap, pin_weak)
+        self.assertEqual(res_trap["risk"]["market_tag"], "高危诱盘")
+        self.assertEqual(res_trap["risk"]["risk_level"], "高风险")
+        self.assertGreaterEqual(res_trap["risk"]["risk_score"], 60)
+        ok_trap, _, trap_reasons = ai_attr.detect_attribution_triggers(res_trap)
+        self.assertTrue(ok_trap)
+        self.assertIn("高危诱盘共振", trap_reasons)
+
 
 import tempfile
 from pathlib import Path
