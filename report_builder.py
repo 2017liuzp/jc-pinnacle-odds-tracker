@@ -162,13 +162,13 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
         t2_pill = ""
         if top2:
             t2_p = sum((b["pin_fair_prob"] if b.get("pin_fair_prob") is not None else (b.get("jc_prob") or 0.0)) for b in top2)
-            t2_pill = f"<span style='background:#eff6ff;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;'>核心 {'+'.join(b['label'] for b in top2)} ({t2_p:.1f}%)</span>"
+            t2_pill = f"<span style='background:#eff6ff;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;'>核心 {'+'.join(b['label'] for b in top2)} (概率{t2_p:.1f}%)</span>"
         bg_pill = (
-            f"<span style='background:#ecfdf5;color:#047857;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;'>值博 {' '.join(b['label']+'['+str(round(b['jc_item_payout']*100))+'%]' for b in best_g)}</span>"
+            f"<span style='background:#ecfdf5;color:#047857;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;'>值博 {' '.join(b['label']+'[返'+str(round(b['jc_item_payout']*100))+'%]' for b in best_g)}</span>"
             if best_g else ""
         )
         sg_pill = (
-            f"<span style='background:#fef2f2;color:#b91c1c;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;'>砍水 {' '.join(b['label']+'['+str(round(b['jc_item_payout']*100))+'%]' for b in sup_g)}</span>"
+            f"<span style='background:#fef2f2;color:#b91c1c;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;'>砍水 {' '.join(b['label']+'[返'+str(round(b['jc_item_payout']*100))+'%]' for b in sup_g)}</span>"
             if sup_g else ""
         )
         ttg_focus_html = f"<div style='margin:4px 0;'>{t2_pill}{bg_pill}{sg_pill}</div>" if (t2_pill or bg_pill or sg_pill) else ""
@@ -189,9 +189,10 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
                 elif b.get("pin_odd"):
                     pay = b.get("jc_item_payout") or 0.0
                     pc = "#047857;font-weight:700" if pay >= 0.88 else ("#b91c1c;font-weight:700" if pay < 0.78 else "#475569")
-                    pin_c.append(f"<td style='padding:2px;font-size:10px;border:1px solid #e2e8f0;text-align:center;'>平{b['pin_odd']}<br/><span style='color:{pc};'>{pay*100:.0f}%</span></td>")
+                    fp_txt = f"({b['pin_fair_prob']}%)" if b.get("pin_fair_prob") is not None else ""
+                    pin_c.append(f"<td style='padding:2px 1px;font-size:10px;border:1px solid #e2e8f0;text-align:center;'>平{b['pin_odd']}{fp_txt}<br/><span style='color:{pc};'>返{pay*100:.0f}%</span></td>")
                 else:
-                    pin_c.append(f"<td style='padding:2px;font-size:10px;border:1px solid #e2e8f0;text-align:center;color:#64748b;'>{b.get('jc_prob','—')}%</td>")
+                    pin_c.append(f"<td style='padding:2px;font-size:10px;border:1px solid #e2e8f0;text-align:center;color:#64748b;'>({b.get('jc_prob','—')}%)</td>")
             ttg_table_html = f"<table style='width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px;'><tr>{''.join(th_c)}</tr><tr>{''.join(jc_c)}</tr><tr>{''.join(pin_c)}</tr></table>"
 
         bv_html = "、".join(

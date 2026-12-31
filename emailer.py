@@ -95,16 +95,16 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             t2_lbl = "+".join(b["label"] for b in top2)
             focus_pills.append(
                 f"<span style='display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;'>"
-                f"核心：{html.escape(t2_lbl)} ({t2_prob:.1f}%)</span>"
+                f"核心：{html.escape(t2_lbl)} (概率{t2_prob:.1f}%)</span>"
             )
         if best_g:
-            bg_txt = " ".join(f"{b['label']}[{b['jc_item_payout']*100:.0f}%]" for b in best_g)
+            bg_txt = " ".join(f"{b['label']}[返{b['jc_item_payout']*100:.0f}%]" for b in best_g)
             focus_pills.append(
                 f"<span style='display:inline-block;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;'>"
                 f"值博：{html.escape(bg_txt)}</span>"
             )
         if sup_g:
-            sg_txt = " ".join(f"{b['label']}[{b['jc_item_payout']*100:.0f}%]" for b in sup_g)
+            sg_txt = " ".join(f"{b['label']}[返{b['jc_item_payout']*100:.0f}%]" for b in sup_g)
             focus_pills.append(
                 f"<span style='display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;'>"
                 f"砍水：{html.escape(sg_txt)}</span>"
@@ -135,19 +135,20 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
                     if b["label"] == "6球":
                         eg6 = pin_eg_map["6+"]
                         pin_cells.append(
-                            f"<td colspan='2' style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10.5px;color:#475569;'>"
+                            f"<td colspan='2' style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10px;color:#475569;'>"
                             f"6+平{eg6['odd']}({eg6['fair_prob']}%)</td>"
                         )
                 elif b.get("pin_odd"):
                     pay = b.get("jc_item_payout") or 0.0
                     p_col = "#047857;font-weight:700" if pay >= 0.88 else ("#b91c1c;font-weight:700" if pay < 0.78 else "#475569")
+                    fp_txt = f"({b['pin_fair_prob']}%)" if b.get("pin_fair_prob") is not None else ""
                     pin_cells.append(
-                        f"<td style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10.5px;line-height:1.35;'>"
-                        f"<span style='color:#64748b;'>平{b['pin_odd']}</span><br/><span style='color:{p_col};'>{pay*100:.0f}%</span></td>"
+                        f"<td style='padding:3px 1px;border:1px solid #e2e8f0;text-align:center;font-size:10px;line-height:1.35;'>"
+                        f"<span style='color:#64748b;'>平{b['pin_odd']}{fp_txt}</span><br/><span style='color:{p_col};'>返{pay*100:.0f}%</span></td>"
                     )
                 else:
                     pin_cells.append(
-                        f"<td style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10.5px;color:#64748b;'>{b.get('jc_prob', '—')}%</td>"
+                        f"<td style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10px;color:#64748b;'>({b.get('jc_prob', '—')}%)</td>"
                     )
             ttg_table = (
                 f"<table role='presentation' style='width:100%;border-collapse:collapse;margin-top:4px;table-layout:fixed;'>"
@@ -166,7 +167,7 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             for s in rows:
                 p_s = f"平{s['pin_odd']}" if s.get("pin_odd") else "平—"
                 j_s = f"竞{s['jc_odd']}" if s.get("jc_odd") else "竞—"
-                pay_s = f" {s['jc_item_payout'] * 100:.0f}%" if s.get("jc_item_payout") else ""
+                pay_s = f"·返{s['jc_item_payout'] * 100:.0f}%" if s.get("jc_item_payout") else ""
                 parts.append(f"{html.escape(s['score'])}({j_s}/{p_s}{pay_s})")
             return " · ".join(parts)
 
@@ -197,7 +198,7 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
                 tds = []
                 for s in row_slice:
                     pay = s.get("jc_item_payout")
-                    pay_txt = f"{pay*100:.0f}%" if pay is not None else "—"
+                    pay_txt = f"返{pay*100:.0f}%" if pay is not None else "—"
                     pay_col = "#047857" if (pay is not None and pay >= 0.85) else ("#b91c1c" if (pay is not None and pay < 0.78) else "#475569")
                     pin_s = f"平{s['pin_odd']}({s['pin_fair_prob']}%)" if s.get("pin_odd") else "平—"
                     jc_s = f"竞{s['jc_odd']}" if s.get("jc_odd") else "竞—"

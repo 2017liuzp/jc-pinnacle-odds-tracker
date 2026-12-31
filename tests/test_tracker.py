@@ -78,6 +78,8 @@ class TestTracker(unittest.TestCase):
         self.assertIn("曼联 vs 桑德兰", html_body)
         self.assertIn("胜平负 1X2", html_body)
         self.assertIn("核心：", html_body)
+        self.assertIn("(概率", html_body)
+        self.assertIn("[返", html_body)
         self.assertIn("6+平18.0", html_body)
         self.assertIn("性价比最高", html_body)
 
