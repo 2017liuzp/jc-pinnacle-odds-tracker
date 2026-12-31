@@ -425,7 +425,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 35,
@@ -458,7 +458,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 42,
@@ -490,7 +490,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2026-12-31T19:27:31+08:00",
+          "ts": "2026-12-31T20:09:40+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "+1",
@@ -499,7 +499,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 49,
@@ -532,7 +532,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 42,
@@ -565,7 +565,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 65,
@@ -598,7 +598,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 52,
@@ -631,7 +631,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 46,
@@ -664,7 +664,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 64,
@@ -696,7 +696,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2026-12-31T19:27:31+08:00",
+          "ts": "2026-12-31T20:09:40+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "+1",
@@ -705,7 +705,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2026-12-31T19:27:31+08:00",
+      "updated_at": "2026-12-31T20:09:40+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 53,
