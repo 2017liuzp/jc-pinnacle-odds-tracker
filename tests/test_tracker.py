@@ -19,7 +19,28 @@ class TestTracker(unittest.TestCase):
         self.assertTrue(tm.teams_match("曼联", "Manchester United"))
         self.assertTrue(tm.teams_match("桑德兰", "Sunderland"))
         self.assertTrue(tm.teams_match("布里斯班", "Brisbane Roar"))
+        self.assertTrue(tm.teams_match("西布罗姆", "West Bromwich Albion"))
         self.assertFalse(tm.teams_match("曼联", "Manchester City"))
+
+        fake_leagues = [{"id": 1977, "name": "England - Championship", "matchupCount": 1}]
+        fake_bundle = {
+            "matchups": [{
+                "id": 999, "type": "matchup", "units": "Regular", "startTime": "2027-01-01T15:00:00Z",
+                "participants": [
+                    {"id": 1, "alignment": "home", "name": "Unmapped Newly Promoted"},
+                    {"id": 2, "alignment": "away", "name": "Stoke City"},
+                ],
+            }],
+            "markets": [{"matchupId": 999, "period": 0, "type": "moneyline", "prices": [
+                {"designation": "home", "price": 120}, {"designation": "draw", "price": 220}, {"designation": "away", "price": 180},
+            ]}],
+        }
+        jc_item = {"key": "周五999_未知新军_斯托克城", "league": "英冠", "home": "未知新军", "away": "斯托克城", "kickoff_ts": 1798815600.0}
+        with patch("pinnacle_client.fetch_active_soccer_leagues", return_value=fake_leagues), \
+             patch("pinnacle_client.fetch_league_bundle", return_value=fake_bundle):
+            matched = pin_cli.match_pinnacle_events([jc_item])
+        self.assertIn("周五999_未知新军_斯托克城", matched)
+        self.assertEqual(matched["周五999_未知新军_斯托克城"]["home_en"], "Unmapped Newly Promoted")
 
     def test_handicap_equivalence_and_defensive_suppression(self):
         jc = {

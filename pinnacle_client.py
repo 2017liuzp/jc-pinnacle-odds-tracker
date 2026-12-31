@@ -17,7 +17,7 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Any
 
-from team_matcher import cn_to_en, league_matches, norm_en, teams_match
+from team_matcher import LEAGUE_TO_PINNACLE_KEYWORDS, cn_to_en, league_matches, norm_en, teams_match
 
 PINNACLE_BASE = "https://guest.api.arcadia.pinnacle.com/0.1"
 SOCCER_SPORT_ID = 29
@@ -174,16 +174,20 @@ def match_pinnacle_events(jc_matches: list[dict]) -> dict[str, dict]:
         jc_home = jc.get("home", "")
         jc_away = jc.get("away", "")
         ko_ts = jc.get("kickoff_ts")
-        if not cn_to_en(jc_home) or not cn_to_en(jc_away):
+        h_en, a_en = cn_to_en(jc_home), cn_to_en(jc_away)
+        if not h_en and not a_en:
             continue
 
         cand_leagues = [lg for lg in leagues if league_matches(jc_lg, lg.get("name", ""))]
         if not cand_leagues:
+            if not (h_en and a_en):
+                continue
             cand_leagues = leagues[:25]
 
         matched_bundle = None
         matched_reg = None
         matched_lg_name = ""
+        fallback_hits: list[tuple[dict, dict, str]] = []
 
         for lg in cand_leagues:
             lid = lg["id"]
@@ -206,17 +210,25 @@ def match_pinnacle_events(jc_matches: list[dict]) -> dict[str, dict]:
                 h_raw, a_raw = home_p.get("name", ""), away_p.get("name", "")
                 if "(" in h_raw or "(" in a_raw:
                     continue
-                if not (teams_match(jc_home, h_raw) and teams_match(jc_away, a_raw)):
-                    continue
                 pin_ts = _parse_iso_ts(m.get("startTime"))
-                if ko_ts and pin_ts and abs(pin_ts - ko_ts) > 6 * 3600:
-                    continue
-                matched_bundle = bundle
-                matched_reg = m
-                matched_lg_name = lg.get("name", "")
-                break
+                if h_en and a_en:
+                    if not (teams_match(jc_home, h_raw) and teams_match(jc_away, a_raw)):
+                        continue
+                    if ko_ts and pin_ts and abs(pin_ts - ko_ts) > 6 * 3600:
+                        continue
+                    matched_bundle = bundle
+                    matched_reg = m
+                    matched_lg_name = lg.get("name", "")
+                    break
+                elif jc_lg in LEAGUE_TO_PINNACLE_KEYWORDS and ko_ts and pin_ts and abs(pin_ts - ko_ts) <= 2 * 3600:
+                    # 若某支冷门/升班马中文名暂未入字典，但在同一明确联赛、同一开球时间(±2h)、同一主客位上对手唯一匹配，则安全兜底
+                    if (h_en and teams_match(jc_home, h_raw)) or (a_en and teams_match(jc_away, a_raw)):
+                        fallback_hits.append((bundle, m, lg.get("name", "")))
             if matched_reg:
                 break
+
+        if not matched_reg and len(fallback_hits) == 1:
+            matched_bundle, matched_reg, matched_lg_name = fallback_hits[0]
 
         if not matched_reg or not matched_bundle:
             continue
