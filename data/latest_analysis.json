@@ -1,13 +1,66 @@
 {
-  "updated_at": "2026-12-31T18:09:23+08:00",
+  "updated_at": "2026-12-31T19:27:31+08:00",
   "match_count": 9,
   "pinnacle_matched": 9,
   "ai_stats": {
     "triggered": 3,
-    "called": 2,
-    "cached": 0,
+    "called": 1,
+    "cached": 2,
     "errors": [],
-    "note": "触发 3 场（新调用 2 · 复用缓存 0）"
+    "note": "触发 3 场（新调用 1 · 复用缓存 2）"
+  },
+  "ledger_summary": {
+    "settled_count": 9,
+    "items": [
+      {
+        "name": "低风险稳胆(<35分)",
+        "desc": "热门正路胜率",
+        "count": 2,
+        "hits": 2,
+        "hit_rate": 100.0,
+        "roi_pct": null
+      },
+      {
+        "name": "高危诱盘/高风险",
+        "desc": "热门爆冷不胜率",
+        "count": 1,
+        "hits": 1,
+        "hit_rate": 100.0,
+        "roi_pct": null
+      },
+      {
+        "name": "竞彩鸡肋盘",
+        "desc": "热门仍胜出率(勿盲反)",
+        "count": 2,
+        "hits": 2,
+        "hit_rate": 100.0,
+        "roi_pct": null
+      },
+      {
+        "name": "外盘大球先行·竞彩滞后",
+        "desc": "大2.5球(≥3球)命中率",
+        "count": 1,
+        "hits": 1,
+        "hit_rate": 100.0,
+        "roi_pct": null
+      },
+      {
+        "name": "总进球单边防大球",
+        "desc": "大2.5球(≥3球)命中率",
+        "count": 2,
+        "hits": 2,
+        "hit_rate": 100.0,
+        "roi_pct": null
+      },
+      {
+        "name": "让球高返值博(返≥94%)",
+        "desc": "竞彩让球命中率",
+        "count": 7,
+        "hits": 4,
+        "hit_rate": 57.1,
+        "roi_pct": 91.3
+      }
+    ]
   },
   "warnings": [],
   "analyses": [
@@ -70,9 +123,9 @@
           0.08
         ],
         "pin_delta_prev": [
-          0.014,
-          0.08,
-          0.08
+          0.0,
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": [
           0.19,
@@ -107,6 +160,7 @@
           "home_water_diff": 0.01,
           "away_water_diff": 0.009
         },
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.3836,
           0.2217,
@@ -220,6 +274,8 @@
         "jc_over25_prob": 0.7003,
         "jc_2_3_prob": 0.3853,
         "jc_implied_mean_goals": 3.603,
+        "jc_6plus_odd": 4.74,
+        "jc_6plus_payout": 0.6215,
         "jc_ttg_deltas": {
           "1球": 0.25,
           "3球": 0.05,
@@ -351,14 +407,17 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [],
+        "ttg_shift_tag": "",
+        "intraday_note": "",
         "signals": [
           "大小球内外分歧：平博大2.5(66.1%) vs 竞彩总进球折算(70.0%)"
         ]
       },
       "correct_score": {
         "pin_cs_payout": 0.7576,
-        "jc_crs_payout": 0.6851,
+        "jc_crs_payout": 0.6852,
         "pin_score_count": 30,
         "jc_score_count": 31,
         "top_scores": [
@@ -455,6 +514,16 @@
             "pin_delta": 2.21
           },
           {
+            "score": "0:2",
+            "pin_odd": 28.76,
+            "pin_fair_prob": 2.63,
+            "jc_odd": 34.0,
+            "jc_item_payout": 0.8956,
+            "jc_ev": -0.1044,
+            "jc_delta": 2.0,
+            "pin_delta": 1.17
+          },
+          {
             "score": "0:0",
             "pin_odd": 21.17,
             "pin_fair_prob": 3.58,
@@ -463,16 +532,6 @@
             "jc_ev": -0.141,
             "jc_delta": 0.0,
             "pin_delta": 0.69
-          },
-          {
-            "score": "0:2",
-            "pin_odd": 28.76,
-            "pin_fair_prob": 2.63,
-            "jc_odd": 32.0,
-            "jc_item_payout": 0.8429,
-            "jc_ev": -0.1571,
-            "jc_delta": 0.0,
-            "pin_delta": 1.17
           }
         ],
         "heavily_suppressed_scores": [
@@ -528,7 +587,7 @@
         "reasons": [
           "平博1X2急剧变盘(赔率变动0.080/概率变动0.2%)"
         ],
-        "cached": false
+        "cached": true
       }
     },
     {
@@ -627,6 +686,7 @@
           "home_water_diff": 0.0,
           "away_water_diff": 0.0
         },
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.5286,
           0.226,
@@ -751,6 +811,8 @@
         "jc_over25_prob": 0.5601,
         "jc_2_3_prob": 0.462,
         "jc_implied_mean_goals": 2.918,
+        "jc_6plus_odd": 9.6,
+        "jc_6plus_payout": 0.6752,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -878,6 +940,7 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [
           {
             "label": "3球",
@@ -900,6 +963,8 @@
             "is_top2": false
           }
         ],
+        "ttg_shift_tag": "",
+        "intraday_note": "",
         "signals": []
       },
       "correct_score": {
@@ -1166,6 +1231,7 @@
           "home_water_diff": 0.0,
           "away_water_diff": 0.0
         },
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.2813,
           0.2554,
@@ -1282,6 +1348,8 @@
         "jc_over25_prob": 0.5086,
         "jc_2_3_prob": 0.4677,
         "jc_implied_mean_goals": 2.742,
+        "jc_6plus_odd": 11.11,
+        "jc_6plus_payout": 0.5549,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -1409,6 +1477,7 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [
           {
             "label": "3球",
@@ -1431,6 +1500,8 @@
             "is_top2": false
           }
         ],
+        "ttg_shift_tag": "",
+        "intraday_note": "",
         "signals": [
           "大小球内外分歧：平博大2.5(46.1%) vs 竞彩总进球折算(50.9%)"
         ]
@@ -1697,6 +1768,7 @@
           "home_water_diff": 0.0,
           "away_water_diff": 0.0
         },
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.5881,
           0.2048,
@@ -1817,6 +1889,8 @@
         "jc_over25_prob": 0.5634,
         "jc_2_3_prob": 0.4587,
         "jc_implied_mean_goals": 2.932,
+        "jc_6plus_odd": 9.44,
+        "jc_6plus_payout": 0.6992,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -1934,6 +2008,7 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [
           {
             "label": "3球",
@@ -1946,6 +2021,8 @@
             "is_top2": true
           }
         ],
+        "ttg_shift_tag": "",
+        "intraday_note": "",
         "signals": []
       },
       "correct_score": {
@@ -2120,7 +2197,7 @@
         "reasons": [
           "高风险场次(65分)"
         ],
-        "cached": false
+        "cached": true
       }
     },
     {
@@ -2179,8 +2256,8 @@
         "pin_delta_init": null,
         "pin_delta_prev": [
           0.0,
-          -0.03,
-          0.02
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": null,
         "signals": [
@@ -2207,6 +2284,7 @@
           "is_alt": false
         },
         "ah_movement": null,
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.2209,
           0.224,
@@ -2322,6 +2400,8 @@
         "jc_over25_prob": 0.473,
         "jc_2_3_prob": 0.4727,
         "jc_implied_mean_goals": 2.593,
+        "jc_6plus_odd": 13.2,
+        "jc_6plus_payout": 0.6626,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -2439,6 +2519,7 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [
           {
             "label": "3球",
@@ -2461,7 +2542,11 @@
             "is_top2": true
           }
         ],
-        "signals": []
+        "ttg_shift_tag": "",
+        "intraday_note": "盘中大球峰值：平博主线曾升2.5球 / 大2.5低至2.060 / 6+低至17.03，临场小幅回吐",
+        "signals": [
+          "盘中大球峰值：平博主线曾升2.5球 / 大2.5低至2.060 / 6+低至17.03，临场小幅回吐"
+        ]
       },
       "correct_score": {
         "pin_cs_payout": 0.7825,
@@ -2726,6 +2811,7 @@
           "home_water_diff": 0.0,
           "away_water_diff": 0.0
         },
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.2585,
           0.2395,
@@ -2848,6 +2934,8 @@
         "jc_over25_prob": 0.5277,
         "jc_2_3_prob": 0.4692,
         "jc_implied_mean_goals": 2.796,
+        "jc_6plus_odd": 10.96,
+        "jc_6plus_payout": 0.594,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -2975,6 +3063,7 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [
           {
             "label": "3球",
@@ -3007,6 +3096,8 @@
             "is_top2": false
           }
         ],
+        "ttg_shift_tag": "",
+        "intraday_note": "",
         "signals": [
           "大小球内外分歧：平博大2.5(47.2%) vs 竞彩总进球折算(52.8%)"
         ]
@@ -3275,6 +3366,7 @@
           "home_water_diff": 0.0,
           "away_water_diff": 0.0
         },
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.2072,
           0.2153,
@@ -3401,6 +3493,8 @@
         "jc_over25_prob": 0.4972,
         "jc_2_3_prob": 0.4756,
         "jc_implied_mean_goals": 2.697,
+        "jc_6plus_odd": 12.0,
+        "jc_6plus_payout": 0.7648,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -3518,6 +3612,7 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [
           {
             "label": "2球",
@@ -3540,6 +3635,8 @@
             "is_top2": true
           }
         ],
+        "ttg_shift_tag": "",
+        "intraday_note": "",
         "signals": []
       },
       "correct_score": {
@@ -3707,6 +3804,14 @@
           "平博亚盘主线(-0.25)热门方高水(2.020)，穿盘阻力大",
           "竞彩比分 1:0、2:1、0:1 返还低于78%，慎追热门单比分"
         ]
+      },
+      "ai_attribution": {
+        "summary": "德比郡伤停严重，12名球员缺阵，实力受损，基本面支撑客队取分。平博亚盘主-0.25高水2.020，浅盘高水示弱；竞彩客胜2.97低于平博3.01，且返还率94.21%高于主胜86.41%，对客队防范明显。综合提示防冷，关注布莱克本不败。",
+        "source": "MINIMAX(MiniMax-M2.5+GoogleNews联网)",
+        "reasons": [
+          "高风险场次(64分)"
+        ],
+        "cached": false
       }
     },
     {
@@ -3768,9 +3873,9 @@
           0.01
         ],
         "pin_delta_prev": [
-          0.01,
-          -0.03,
-          0.01
+          0.0,
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": [
           -0.09,
@@ -3805,6 +3910,7 @@
           "home_water_diff": 0.0,
           "away_water_diff": 0.0
         },
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.571,
           0.2165,
@@ -3929,6 +4035,8 @@
         "jc_over25_prob": 0.5521,
         "jc_2_3_prob": 0.4622,
         "jc_implied_mean_goals": 2.875,
+        "jc_6plus_odd": 10.28,
+        "jc_6plus_payout": 0.6982,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -4046,6 +4154,7 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [
           {
             "label": "3球",
@@ -4068,6 +4177,8 @@
             "is_top2": false
           }
         ],
+        "ttg_shift_tag": "",
+        "intraday_note": "",
         "signals": [
           "大小球内外分歧：平博大2.5(50.4%) vs 竞彩总进球折算(55.2%)"
         ]
@@ -4250,16 +4361,16 @@
       "pinnacle_teams": "Leeds United vs Everton",
       "1x2": {
         "jc_odds": [
-          1.68,
-          3.25,
-          4.25
+          1.65,
+          3.3,
+          4.35
         ],
         "jc_probs": [
-          0.523,
-          0.2703,
-          0.2067
+          0.5321,
+          0.2661,
+          0.2018
         ],
-        "jc_payout": 0.8786,
+        "jc_payout": 0.878,
         "pin_odds": [
           1.833,
           3.62,
@@ -4272,24 +4383,24 @@
         ],
         "pin_payout": 0.9679,
         "jc_ev": [
-          -0.113,
-          -0.1309,
-          -0.1304
+          -0.1288,
+          -0.1176,
+          -0.11
         ],
         "jc_item_payouts": [
-          0.887,
-          0.8691,
-          0.8696
+          0.8712,
+          0.8824,
+          0.89
         ],
         "jc_delta_init": [
-          0.0,
-          0.0,
-          0.0
+          -0.03,
+          0.05,
+          0.1
         ],
         "jc_delta_prev": [
-          0.0,
-          0.0,
-          0.0
+          -0.03,
+          0.05,
+          0.1
         ],
         "pin_delta_init": [
           -0.007,
@@ -4297,9 +4408,9 @@
           0.03
         ],
         "pin_delta_prev": [
-          -0.007,
           0.0,
-          0.02
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": [
           0.2,
@@ -4311,15 +4422,15 @@
       "handicap": {
         "goal_line": "-1",
         "jc_hhad_odds": [
-          3.35,
           3.25,
-          1.88
+          3.25,
+          1.91
         ],
-        "jc_hhad_payout": 0.8786,
+        "jc_hhad_payout": 0.878,
         "jc_hhad_delta_init": [
+          -0.1,
           0.0,
-          0.0,
-          0.0
+          0.03
         ],
         "pin_main_ah": {
           "line": -0.5,
@@ -4334,6 +4445,7 @@
           "home_water_diff": -0.007,
           "away_water_diff": 0.01
         },
+        "intraday_note": "",
         "equiv_fair_probs": [
           0.2756,
           0.2578,
@@ -4341,18 +4453,16 @@
         ],
         "equiv_source": "平博3-Way Handicap(-1)",
         "jc_hhad_ev": [
-          -0.0767,
+          -0.1043,
           -0.1622,
-          -0.1228
+          -0.1088
         ],
         "jc_hhad_item_payouts": [
-          0.9233,
+          0.8957,
           0.8378,
-          0.8772
+          0.8912
         ],
-        "signals": [
-          "竞彩让胜返还高达92.3%"
-        ]
+        "signals": []
       },
       "totals": {
         "pin_main_ou": {
@@ -4452,6 +4562,8 @@
         "jc_over25_prob": 0.4853,
         "jc_2_3_prob": 0.471,
         "jc_implied_mean_goals": 2.63,
+        "jc_6plus_odd": 13.04,
+        "jc_6plus_payout": 0.5565,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -4569,6 +4681,7 @@
             "is_top2": false
           }
         ],
+        "bait_goal_buckets": [],
         "suppressed_goal_buckets": [
           {
             "label": "3球",
@@ -4581,6 +4694,8 @@
             "is_top2": true
           }
         ],
+        "ttg_shift_tag": "",
+        "intraday_note": "",
         "signals": []
       },
       "correct_score": {
