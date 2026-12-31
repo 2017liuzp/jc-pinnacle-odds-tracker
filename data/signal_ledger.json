@@ -425,7 +425,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 62,
@@ -458,7 +458,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 43,
@@ -499,7 +499,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 49,
@@ -532,22 +532,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 42,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 52.86,
+      "favorite_prob": 52.95,
       "jc_odds": [
         1.6,
         3.4,
         4.53
       ],
       "pin_odds": [
-        1.8,
-        3.61,
-        4.58
+        1.82,
+        3.66,
+        4.65
       ],
       "goal_line": "-1"
     },
@@ -565,22 +565,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 65,
       "market_tag": "",
       "favorite": "客胜",
-      "favorite_prob": 40.3,
+      "favorite_prob": 40.36,
       "jc_odds": [
         2.79,
         3.15,
         2.16
       ],
       "pin_odds": [
-        2.88,
-        3.6,
-        2.37
+        2.91,
+        3.64,
+        2.39
       ],
       "goal_line": "+1"
     },
@@ -598,22 +598,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 52,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 43.17,
+      "favorite_prob": 42.69,
       "jc_odds": [
         1.96,
         3.0,
         3.38
       ],
       "pin_odds": [
-        2.21,
-        3.45,
-        3.27
+        2.26,
+        3.48,
+        3.26
       ],
       "goal_line": "-1"
     },
@@ -631,22 +631,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 46,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 48.87,
+      "favorite_prob": 48.92,
       "jc_odds": [
         1.73,
         3.35,
         3.8
       ],
       "pin_odds": [
-        1.952,
-        3.52,
-        3.97
+        1.971,
+        3.56,
+        4.02
       ],
       "goal_line": "-1"
     },
@@ -664,22 +664,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 64,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 41.15,
+      "favorite_prob": 41.2,
       "jc_odds": [
         2.1,
         3.06,
         2.97
       ],
       "pin_odds": [
-        2.32,
-        3.52,
-        3.01
+        2.34,
+        3.56,
+        3.04
       ],
       "goal_line": "-1"
     },
@@ -696,7 +696,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2026-12-31T22:45:14+08:00",
+          "ts": "2026-12-31T23:39:27+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "+1",
@@ -705,7 +705,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2026-12-31T22:45:14+08:00",
+      "updated_at": "2026-12-31T23:39:27+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 53,
