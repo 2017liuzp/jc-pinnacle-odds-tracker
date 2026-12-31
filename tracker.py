@@ -15,6 +15,12 @@ from jingcai_client import fetch_jingcai_matches
 from pinnacle_client import match_pinnacle_events
 from report_builder import build_html_dashboard, build_markdown_report
 from risk_analyzer import analyze_match
+from settlement import (
+    bootstrap_ledger_from_snapshots,
+    record_prematch_signals,
+    settle_ledger,
+    summarize_ledger,
+)
 
 BJ_TZ = timezone(timedelta(hours=8))
 BASE_DIR = Path(__file__).resolve().parent
@@ -22,6 +28,7 @@ DATA_DIR = BASE_DIR / "data"
 SNAP_DIR = DATA_DIR / "snapshots"
 HISTORY_FILE = DATA_DIR / "odds_history.json"
 AI_CACHE_FILE = DATA_DIR / "ai_cache.json"
+LEDGER_FILE = DATA_DIR / "signal_ledger.json"
 LATEST_JSON_FILE = DATA_DIR / "latest_analysis.json"
 REPORT_MD_FILE = BASE_DIR / "reports" / "latest_report.md"
 DOCS_HTML_FILE = BASE_DIR / "docs" / "index.html"
@@ -50,6 +57,9 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
     pin_map = match_pinnacle_events(jc_matches) if jc_matches else {}
 
     history: dict = _load_json(HISTORY_FILE, {})
+    ledger: dict = _load_json(LEDGER_FILE, {})
+    bootstrap_ledger_from_snapshots(ledger, SNAP_DIR)
+
     analyses: list[dict] = []
     snap_records: list[dict] = []
     changed_count = 0
@@ -83,8 +93,9 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
             },
         }
 
-        analysis = analyze_match(jc, pin, prev_rec=prev_rec, init_rec=init_rec)
+        analysis = analyze_match(jc, pin, prev_rec=prev_rec, init_rec=init_rec, series=series)
         analyses.append(analysis)
+        record_prematch_signals(ledger, analysis, run_ts)
 
         should_append = (
             not series
@@ -108,6 +119,10 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
             "analysis": analysis,
         })
 
+    newly_settled = settle_ledger(ledger, now_bj=now_bj)
+    ledger_summary = summarize_ledger(ledger)
+    _save_json(LEDGER_FILE, ledger)
+
     analyses, ai_stats = enrich_analyses_with_ai(analyses, AI_CACHE_FILE)
 
     cutoff = (now_bj - timedelta(days=7)).timestamp()
@@ -128,6 +143,7 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
         "match_count": len(analyses),
         "pinnacle_matched": sum(1 for a in analyses if a["matched_pinnacle"]),
         "ai_stats": ai_stats,
+        "ledger_summary": ledger_summary,
         "warnings": warnings,
         "analyses": analyses,
     })
@@ -140,14 +156,15 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     REPORT_MD_FILE.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_MD_FILE.write_text(build_markdown_report(run_hm, analyses, warnings), encoding="utf-8")
+    REPORT_MD_FILE.write_text(build_markdown_report(run_hm, analyses, warnings, ledger_summary=ledger_summary), encoding="utf-8")
 
     DOCS_HTML_FILE.parent.mkdir(parents=True, exist_ok=True)
-    DOCS_HTML_FILE.write_text(build_html_dashboard(run_hm, analyses, warnings), encoding="utf-8")
+    DOCS_HTML_FILE.write_text(build_html_dashboard(run_hm, analyses, warnings, ledger_summary=ledger_summary), encoding="utf-8")
 
     print(
         f"[{run_hm} BJ] 完成：竞彩在售 {len(analyses)} 场，"
-        f"匹配平博 {sum(1 for a in analyses if a['matched_pinnacle'])} 场，变化 {changed_count} 场 · AI归因：{ai_stats['note']}"
+        f"匹配平博 {sum(1 for a in analyses if a['matched_pinnacle'])} 场，变化 {changed_count} 场 · "
+        f"新结算 {newly_settled} 场(累计{ledger_summary['settled_count']}场) · AI归因：{ai_stats['note']}"
     )
 
     if send_email is None:
@@ -160,10 +177,16 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
         if change_only and changed_count == 0:
             email_status = "水位无变化且开启 EMAIL_ON_CHANGE_ONLY，跳过发信"
         else:
-            _, email_status = send_email_report(run_hm, analyses, warnings)
+            _, email_status = send_email_report(run_hm, analyses, warnings, ledger_summary=ledger_summary)
         print(f"[邮件] {email_status}")
 
-    return {"analyses": analyses, "warnings": warnings, "changed_count": changed_count, "email_status": email_status}
+    return {
+        "analyses": analyses,
+        "warnings": warnings,
+        "changed_count": changed_count,
+        "email_status": email_status,
+        "ledger_summary": ledger_summary,
+    }
 
 
 if __name__ == "__main__":

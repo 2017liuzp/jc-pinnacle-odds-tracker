@@ -314,5 +314,93 @@ class TestAiAttribution(unittest.TestCase):
                     self.assertIn("double injury concern", captured_prompts[0][0])
 
 
+import settlement as stl
+
+
+class TestTotalsSignalsAndSettlement(unittest.TestCase):
+    def test_early_lag_unilateral_shift_intraday_peaks_and_ledger(self):
+        init_rec = {
+            "ts": "2026-12-30T21:03:51+08:00",
+            "jc": {
+                "had": [4.3, 3.7, 1.57], "goal_line": "+1", "hhad": [2.02, 3.42, 2.85],
+                "ttg": {"0球": 14.0, "1球": 5.7, "2球": 3.75, "3球": 3.5, "4球": 4.9, "5球": 8.2, "6球": 13.0, "7+球": 19.0},
+                "crs": {},
+            },
+            "pinnacle": {
+                "matchup_id": 401, "1x2": [4.98, 4.21, 1.662],
+                "main_ah": {"line": 0.75, "home": 2.05, "away": 1.847, "is_alt": False},
+                "main_ou": {"line": 2.75, "over": 1.862, "under": 2.01, "is_alt": False},
+                "ou_25": {"line": 2.5, "over": 1.685, "under": 2.25, "is_alt": True},
+                "exact_goals": {"0": 15.39, "1": 6.23, "2": 4.16, "3": 4.17, "4": 5.43, "5": 8.58, "6+": 10.35},
+            },
+        }
+        peak_rec = {
+            "ts": "2026-12-31T13:12:27+08:00",
+            "jc": init_rec["jc"],
+            "pinnacle": {
+                "matchup_id": 401, "1x2": [5.29, 4.38, 1.621],
+                "main_ah": {"line": 1.0, "home": 1.87, "away": 2.04, "is_alt": False},
+                "main_ou": {"line": 3.0, "over": 1.901, "under": 1.99, "is_alt": False},
+                "ou_25": {"line": 2.5, "over": 1.568, "under": 2.51, "is_alt": True},
+                "exact_goals": {"0": 18.59, "1": 7.17, "2": 4.46, "3": 4.23, "4": 5.14, "5": 7.9, "6+": 8.63},
+            },
+        }
+
+        # 阶段 1 (04:01)：平博升 3.0 球而竞彩尚未跟砍 -> 外盘大球先行·竞彩滞后
+        jc_early = {"key": "周四001_中央海岸_墨尔本城", "match_num": "周四001", "league": "澳超", "home": "中央海岸", "away": "墨尔本城", "kickoff_str": "12-31 16:00", **init_rec["jc"]}
+        pin_early = {
+            "matchup_id": 401, "home_en": "Central Coast", "away_en": "Melbourne City",
+            "1x2": [4.75, 4.28, 1.68],
+            "main_ah": {"line": 0.75, "home": 2.03, "away": 1.862, "is_alt": False},
+            "ah_lines": [{"line": 0.5, "home": 2.35, "away": 1.65}, {"line": 0.75, "home": 2.03, "away": 1.862}, {"line": 1.5, "home": 1.45, "away": 2.85}],
+            "main_ou": {"line": 3.0, "over": 1.926, "under": 1.943, "is_alt": False},
+            "ou_25": {"line": 2.5, "over": 1.578, "under": 2.46, "is_alt": True},
+            "exact_goals": {"0": 17.57, "1": 6.89, "2": 4.39, "3": 4.16, "4": 5.15, "5": 7.93, "6+": 8.89},
+        }
+        ana_early = ra.analyze_match(jc_early, pin_early, prev_rec=init_rec, init_rec=init_rec, series=[init_rec])
+        self.assertEqual(ana_early["totals"]["ttg_shift_tag"], "外盘大球先行·竞彩滞后")
+        self.assertAlmostEqual(ana_early["totals"]["jc_6plus_odd"], 7.72, places=2)
+
+        # 阶段 2 (15:51)：竞彩 0~2球↑ + 4~7+球↓，平博临场回吐至 2.75球/客-0.75 -> 单边防大球 + 放水慎博 + 盘中峰值记忆
+        jc_late = {
+            "key": "周四001_中央海岸_墨尔本城", "match_num": "周四001", "league": "澳超", "home": "中央海岸", "away": "墨尔本城", "kickoff_str": "12-31 16:00",
+            "had": [4.3, 3.65, 1.58], "goal_line": "+1", "hhad": [2.02, 3.60, 2.73],
+            "ttg": {"0球": 15.0, "1球": 6.25, "2球": 4.1, "3球": 3.5, "4球": 4.75, "5球": 7.5, "6球": 12.0, "7+球": 14.0},
+            "crs": {},
+        }
+        pin_late = {
+            "matchup_id": 401, "home_en": "Central Coast", "away_en": "Melbourne City",
+            "1x2": [4.85, 3.97, 1.741],
+            "main_ah": {"line": 0.75, "home": 1.952, "away": 1.952, "is_alt": False},
+            "main_ou": {"line": 2.75, "over": 1.935, "under": 1.952, "is_alt": False},
+            "ou_25": {"line": 2.5, "over": 1.73, "under": 2.17, "is_alt": True},
+            "exact_goals": {"0": 14.78, "1": 6.14, "2": 4.1, "3": 4.0, "4": 5.7, "5": 9.39, "6+": 11.71},
+        }
+        ana_late = ra.analyze_match(jc_late, pin_late, prev_rec=peak_rec, init_rec=init_rec, series=[init_rec, peak_rec])
+        self.assertEqual(ana_late["totals"]["ttg_shift_tag"], "单边防大球")
+        self.assertTrue(ana_late["totals"]["bait_goal_buckets"])
+        self.assertEqual(ana_late["totals"]["best_goal_buckets"], [])
+        self.assertIn("主线曾升3球", ana_late["totals"]["intraday_note"])
+        self.assertIn("客-1", ana_late["handicap"]["intraday_note"])
+
+        # 阶段 3：验证账本锁存与完赛 2:5 自动结算汇总
+        ledger = {}
+        stl.record_prematch_signals(ledger, ana_early, "2026-12-31T04:01:00+08:00")
+        stl.record_prematch_signals(ledger, ana_late, "2026-12-31T15:51:00+08:00")
+        settled_cnt = stl.settle_ledger(ledger, score_map={"周四001_中央海岸_墨尔本城": "2:5"})
+        self.assertEqual(settled_cnt, 1)
+        summary = stl.summarize_ledger(ledger)
+        self.assertEqual(summary["settled_count"], 1)
+        by_name = {x["name"]: x for x in summary["items"]}
+        self.assertEqual(by_name["外盘大球先行·竞彩滞后"]["hits"], 1)
+        self.assertEqual(by_name["总进球单边防大球"]["hits"], 1)
+
+        html_out = emailer.build_email_html("2026-12-31 15:51", [ana_late], ledger_summary=summary)
+        self.assertIn("单边防大球", html_out)
+        self.assertIn("放水慎博：", html_out)
+        self.assertIn("盘中大球峰值", html_out)
+        self.assertIn("实战信号累计验证账本", html_out)
+
+
 if __name__ == "__main__":
     unittest.main()

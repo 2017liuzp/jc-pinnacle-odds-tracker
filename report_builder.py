@@ -26,7 +26,12 @@ def _fmt_deltas(arr: list[float] | None, dec: int = 2) -> str:
     return " / ".join(f"{x:+.{dec}f}" for x in arr)
 
 
-def build_markdown_report(run_time_bj: str, analyses: list[dict], warnings: list[str] | None = None) -> str:
+def build_markdown_report(
+    run_time_bj: str,
+    analyses: list[dict],
+    warnings: list[str] | None = None,
+    ledger_summary: dict | None = None,
+) -> str:
     lines = [
         f"# 平博 vs 竞彩 四玩法水位与风险概率分析报告",
         f"",
@@ -131,10 +136,24 @@ def build_markdown_report(run_time_bj: str, analyses: list[dict], warnings: list
             lines.append(f"   - {ai_attr['summary']}")
         lines.append("")
 
+    if ledger_summary and ledger_summary.get("settled_count", 0) > 0 and ledger_summary.get("items"):
+        lines.append("---")
+        lines.append(f"## 📊 实战信号累计验证账本（已自动回填完场 {ledger_summary['settled_count']} 场）")
+        lines.append("")
+        for it in ledger_summary["items"]:
+            roi_txt = f" · 模拟平注 ROI `{it['roi_pct']:+.1f}%`" if it.get("roi_pct") is not None else ""
+            lines.append(f"- **{it['name']}**（{it['desc']}）：`{it['hits']}/{it['count']}`（**{it['hit_rate']}%**）{roi_txt}")
+        lines.append("")
+
     return "\n".join(lines)
 
 
-def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[str] | None = None) -> str:
+def build_html_dashboard(
+    run_time_bj: str,
+    analyses: list[dict],
+    warnings: list[str] | None = None,
+    ledger_summary: dict | None = None,
+) -> str:
     cards_html = []
     for a in analyses:
         r = a["risk"]
@@ -151,14 +170,23 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
         for s in cs["top_scores"]:
             pin_col = f"{s['pin_odd']} ({s['pin_fair_prob']}%)" if s["pin_odd"] else "—"
             jc_col = f"{s['jc_odd']}" if s["jc_odd"] else "—"
-            pay_col = f"{s['jc_item_payout']*100:.1f}%" if s["jc_item_payout"] else "—"
+            pay_col = f"返{s['jc_item_payout']*100:.0f}%" if s["jc_item_payout"] else "—"
             cs_rows_clean.append(f"<tr><td>{html.escape(s['score'])}</td><td>{pin_col}</td><td>{jc_col}</td><td>{pay_col}</td></tr>")
         cs_table = "".join(cs_rows_clean) or "<tr><td colspan='4'>暂无数据</td></tr>"
 
         ttg_buckets = tot.get("ttg_buckets") or []
         top2 = tot.get("top2_goal_buckets") or []
         best_g = tot.get("best_goal_buckets") or []
+        bait_g = tot.get("bait_goal_buckets") or []
         sup_g = tot.get("suppressed_goal_buckets") or []
+        shift_tag = tot.get("ttg_shift_tag") or ""
+        sh_pill = ""
+        if shift_tag == "外盘大球先行·竞彩滞后":
+            sh_pill = "<span style='background:#fff7ed;color:#c2410c;border:1px solid #fdba74;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;margin-right:4px;'>🔥 外盘大球先行·竞彩滞后</span>"
+        elif shift_tag == "单边防大球":
+            sh_pill = "<span style='background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;margin-right:4px;'>📈 单边防大球(小↑大↓)</span>"
+        elif shift_tag == "单边防小球":
+            sh_pill = "<span style='background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;margin-right:4px;'>📉 单边防小球(小↓大↑)</span>"
         t2_pill = ""
         if top2:
             t2_p = sum((b["pin_fair_prob"] if b.get("pin_fair_prob") is not None else (b.get("jc_prob") or 0.0)) for b in top2)
@@ -167,11 +195,15 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
             f"<span style='background:#ecfdf5;color:#047857;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;'>值博 {' '.join(b['label']+'[返'+str(round(b['jc_item_payout']*100))+'%]' for b in best_g)}</span>"
             if best_g else ""
         )
+        bt_pill = (
+            f"<span style='background:#fffbeb;color:#92400e;border:1px solid #fde68a;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;'>放水慎博 {' '.join(b['label']+'[返'+str(round(b['jc_item_payout']*100))+'%]' for b in bait_g)}</span>"
+            if bait_g else ""
+        )
         sg_pill = (
             f"<span style='background:#fef2f2;color:#b91c1c;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;'>砍水 {' '.join(b['label']+'[返'+str(round(b['jc_item_payout']*100))+'%]' for b in sup_g)}</span>"
             if sup_g else ""
         )
-        ttg_focus_html = f"<div style='margin:4px 0;'>{t2_pill}{bg_pill}{sg_pill}</div>" if (t2_pill or bg_pill or sg_pill) else ""
+        ttg_focus_html = f"<div style='margin:4px 0;'>{sh_pill}{t2_pill}{bg_pill}{bt_pill}{sg_pill}</div>" if (sh_pill or t2_pill or bg_pill or bt_pill or sg_pill) else ""
 
         ttg_table_html = ""
         if ttg_buckets:
@@ -185,7 +217,9 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
                 if b["label"] in ("6球", "7+球") and has_6p:
                     if b["label"] == "6球":
                         eg6 = pin_eg_map["6+"]
-                        pin_c.append(f"<td colspan='2' style='padding:2px;font-size:10px;border:1px solid #e2e8f0;text-align:center;color:#475569;'>6+平{eg6['odd']}({eg6['fair_prob']}%)</td>")
+                        jc6_o, jc6_p = tot.get("jc_6plus_odd"), tot.get("jc_6plus_payout")
+                        jc6_sub = f"<br/>竞合{jc6_o}(返{jc6_p*100:.0f}%)" if (jc6_o and jc6_p is not None) else ""
+                        pin_c.append(f"<td colspan='2' style='padding:2px;font-size:10px;border:1px solid #e2e8f0;text-align:center;color:#475569;'>6+平{eg6['odd']}({eg6['fair_prob']}%){jc6_sub}</td>")
                 elif b.get("pin_odd"):
                     pay = b.get("jc_item_payout") or 0.0
                     pc = "#047857;font-weight:700" if pay >= 0.88 else ("#b91c1c;font-weight:700" if pay < 0.78 else "#475569")
@@ -224,6 +258,8 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
                 f"<div style='margin-top:8px;padding:8px 10px;background:#f5f3ff;border-left:3px solid #7c3aed;border-radius:4px;font-size:12.5px;color:#3b0764;'>"
                 f"<strong>🤖 AI 异动归因</strong> <small>[{html.escape(ai_attr.get('source', 'AI'))}]</small>：{html.escape(ai_attr['summary'])}</div>"
             )
+        ah_peak = f"<div style='color:#0369a1;font-size:11.5px;'>📌 {html.escape(ah['intraday_note'])}</div>" if ah.get("intraday_note") else ""
+        tot_peak = f"<div style='color:#0369a1;font-size:11.5px;'>📌 {html.escape(tot['intraday_note'])}</div>" if tot.get("intraday_note") else ""
 
         cards_html.append(f"""
         <div class="card">
@@ -248,12 +284,13 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
               <div>竞彩({html.escape(ah['goal_line'] or '0')}): <b>{_fmt_odds(ah['jc_hhad_odds'], 2)}</b></div>
               <div>平博亚盘主线: <b>{html.escape(ma_txt)}</b></div>
               <div>等价概率: {_fmt_pcts(ah['equiv_fair_probs'])} | 单项返还: {_fmt_pcts(ah['jc_hhad_item_payouts'])}</div>
+              {ah_peak}
             </div>
             <div class="box">
               <div class="box-title">大小球与总进球</div>
               <div>平博: <b>{html.escape(ou_txt)}</b> (大2.5: {f"{tot['pin_over25_prob']*100:.1f}%" if tot.get('pin_over25_prob') else '—'})</div>
               <div>竞彩均值: <b>{f"{tot['jc_implied_mean_goals']:.2f}球" if tot.get('jc_implied_mean_goals') else '—'}</b> · 2~3球 {f"{tot['jc_2_3_prob']*100:.1f}%" if tot.get('jc_2_3_prob') else '—'}</div>
-              {ttg_focus_html}{ttg_table_html}
+              {tot_peak}{ttg_focus_html}{ttg_table_html}
             </div>
             <div class="box">
               <div class="box-title">精确比分 Top 8</div>
@@ -266,6 +303,18 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
           {ai_html}
         </div>
         """)
+
+    ledger_card = ""
+    if ledger_summary and ledger_summary.get("settled_count", 0) > 0 and ledger_summary.get("items"):
+        pill_list = []
+        for it in ledger_summary["items"]:
+            roi_s = f" · ROI {it['roi_pct']:+.1f}%" if it.get("roi_pct") is not None else ""
+            pill_list.append(
+                f"<span style='display:inline-block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:4px 9px;font-size:12.5px;margin:3px 6px 3px 0;'>"
+                f"<b>{html.escape(it['name'])}</b> ({html.escape(it['desc'])}): "
+                f"<span style='color:#0369a1;font-weight:700;'>{it['hits']}/{it['count']} ({it['hit_rate']}%{roi_s})</span></span>"
+            )
+        ledger_card = f"<div class='card'><div class='box-title'>📊 实战信号累计验证账本（已自动回填结算 {ledger_summary['settled_count']} 场）</div><div>{''.join(pill_list)}</div></div>"
 
     warn_html = f"<div class='warn'>提示: {html.escape('；'.join(warnings))}</div>" if warnings else ""
     matched_cnt = sum(1 for a in analyses if a["matched_pinnacle"])
@@ -305,6 +354,7 @@ def build_html_dashboard(run_time_bj: str, analyses: list[dict], warnings: list[
     </div>
     {warn_html}
     {''.join(cards_html) or '<div class="card">当前无未开赛竞彩在售场次</div>'}
+    {ledger_card}
   </div>
 </body>
 </html>"""

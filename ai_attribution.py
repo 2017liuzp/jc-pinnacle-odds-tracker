@@ -58,6 +58,9 @@ def detect_attribution_triggers(analysis: dict) -> tuple[bool, int, list[str]]:
     if abs(pin_ou_d.get("over_diff") or 0) >= 0.08:
         reasons.append(f"平博2.5球急剧调水({pin_ou_d['over_diff']:+.3f})")
         priority += 25
+    if tot.get("ttg_shift_tag"):
+        reasons.append(f"总进球异动({tot['ttg_shift_tag']})")
+        priority += 25
 
     sigs = (a1.get("signals") or []) + (ah.get("signals") or []) + (tot.get("signals") or [])
     if any("内外盘背离" in s or "外盘领先" in s for s in sigs):
@@ -171,6 +174,8 @@ def _build_prompt(
         search_inst = "当前无联网权限且未检索到相关资讯，请仅依据以下盘口异动数据做谨慎的微观结构归因，严禁编造伤停新闻；"
         news_block = ""
     tag_suffix = f" · {risk['market_tag']}" if risk.get("market_tag") else ""
+    peaks = [x for x in (ah.get("intraday_note"), tot.get("intraday_note")) if x]
+    peak_line = f"\n盘中极值轨迹：{'；'.join(peaks)}" if peaks else ""
     return (
         f"你是足球盘口风控分析师。{search_inst}"
         f"用80~120字中文给出结论，说明：\n"
@@ -182,8 +187,9 @@ def _build_prompt(
         f"平博1X2：{a1.get('pin_odds')}（较初盘 {a1.get('pin_delta_init')}），公平概率 {a1.get('pin_fair_probs')}\n"
         f"竞彩1X2：{a1.get('jc_odds')}（较初盘 {a1.get('jc_delta_init')}），单项返还 {a1.get('jc_item_payouts')}\n"
         f"平博亚盘主线：{ma_txt}；竞彩让球({ah.get('goal_line')})：{ah.get('jc_hhad_odds')}\n"
-        f"平博2.5球：{tot.get('pin_ou25')}；竞彩总进球均值：{tot.get('jc_implied_mean_goals')}\n"
+        f"平博2.5球：{tot.get('pin_ou25')}；竞彩总进球均值：{tot.get('jc_implied_mean_goals')}（异动标签：{tot.get('ttg_shift_tag') or '无'}）\n"
         f"系统风险分：{risk.get('risk_score')}（{risk.get('risk_level')}{tag_suffix}）"
+        f"{peak_line}"
         f"{news_block}"
     )
 

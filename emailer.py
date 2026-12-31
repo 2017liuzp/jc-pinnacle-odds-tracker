@@ -37,7 +37,12 @@ def _fmt_deltas(arr: list[float] | None, dec: int = 2) -> str:
     return " / ".join(f"{x:+.{dec}f}" for x in arr)
 
 
-def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str] | None = None) -> str:
+def build_email_html(
+    run_time_bj: str,
+    analyses: list[dict],
+    warnings: list[str] | None = None,
+    ledger_summary: dict | None = None,
+) -> str:
     matched_cnt = sum(1 for a in analyses if a.get("matched_pinnacle"))
     high_cnt = sum(1 for a in analyses if "高" in (a.get("risk", {}).get("risk_level") or ""))
     div_cnt = sum(
@@ -87,9 +92,23 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
         ttg_buckets = tot.get("ttg_buckets") or []
         top2 = tot.get("top2_goal_buckets") or []
         best_g = tot.get("best_goal_buckets") or []
+        bait_g = tot.get("bait_goal_buckets") or []
         sup_g = tot.get("suppressed_goal_buckets") or []
+        shift_tag = tot.get("ttg_shift_tag") or ""
 
         focus_pills: list[str] = []
+        if shift_tag == "外盘大球先行·竞彩滞后":
+            focus_pills.append(
+                "<span style='display:inline-block;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;margin-right:4px;'>🔥 外盘大球先行·竞彩滞后</span>"
+            )
+        elif shift_tag == "单边防大球":
+            focus_pills.append(
+                "<span style='display:inline-block;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;margin-right:4px;'>📈 单边防大球(小↑大↓)</span>"
+            )
+        elif shift_tag == "单边防小球":
+            focus_pills.append(
+                "<span style='display:inline-block;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;margin-right:4px;'>📉 单边防小球(小↓大↑)</span>"
+            )
         if top2:
             t2_prob = sum((b["pin_fair_prob"] if b.get("pin_fair_prob") is not None else (b.get("jc_prob") or 0.0)) for b in top2)
             t2_lbl = "+".join(b["label"] for b in top2)
@@ -102,6 +121,12 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             focus_pills.append(
                 f"<span style='display:inline-block;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;'>"
                 f"值博：{html.escape(bg_txt)}</span>"
+            )
+        if bait_g:
+            bt_txt = " ".join(f"{b['label']}[返{b['jc_item_payout']*100:.0f}%]" for b in bait_g)
+            focus_pills.append(
+                f"<span style='display:inline-block;background:#fffbeb;color:#92400e;border:1px solid #fde68a;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;'>"
+                f"放水慎博：{html.escape(bt_txt)}</span>"
             )
         if sup_g:
             sg_txt = " ".join(f"{b['label']}[返{b['jc_item_payout']*100:.0f}%]" for b in sup_g)
@@ -134,9 +159,15 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
                 if b["label"] in ("6球", "7+球") and has_6plus:
                     if b["label"] == "6球":
                         eg6 = pin_eg_map["6+"]
+                        jc6_odd = tot.get("jc_6plus_odd")
+                        jc6_pay = tot.get("jc_6plus_payout")
+                        jc6_line = ""
+                        if jc6_odd and jc6_pay is not None:
+                            c6 = "#047857;font-weight:700" if jc6_pay >= 0.85 else ("#b91c1c;font-weight:700" if jc6_pay < 0.72 else "#475569")
+                            jc6_line = f"<br/><span style='color:{c6};'>竞合{jc6_odd}(返{jc6_pay*100:.0f}%)</span>"
                         pin_cells.append(
-                            f"<td colspan='2' style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10px;color:#475569;'>"
-                            f"6+平{eg6['odd']}({eg6['fair_prob']}%)</td>"
+                            f"<td colspan='2' style='padding:3px 2px;border:1px solid #e2e8f0;text-align:center;font-size:10px;line-height:1.35;color:#475569;'>"
+                            f"6+平{eg6['odd']}({eg6['fair_prob']}%){jc6_line}</td>"
                         )
                 elif b.get("pin_odd"):
                     pay = b.get("jc_item_payout") or 0.0
@@ -230,6 +261,14 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
         pin_o25_txt = f"{tot['pin_over25_prob'] * 100:.1f}%" if tot.get("pin_over25_prob") else "—"
         jc_mean_txt = f"{tot['jc_implied_mean_goals']:.2f}球" if tot.get("jc_implied_mean_goals") else "—"
         jc_o25_txt = f"{tot['jc_over25_prob'] * 100:.1f}%" if tot.get("jc_over25_prob") else "—"
+        ah_peak_html = (
+            f"<div style='color:#0369a1;font-size:11.5px;margin-top:2px;'>📌 {html.escape(ah['intraday_note'])}</div>"
+            if ah.get("intraday_note") else ""
+        )
+        tot_peak_html = (
+            f"<div style='color:#0369a1;font-size:11.5px;margin-top:2px;'>📌 {html.escape(tot['intraday_note'])}</div>"
+            if tot.get("intraday_note") else ""
+        )
 
         cards.append(
             f"<div style='background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:12px 14px;margin-bottom:12px;'>"
@@ -246,9 +285,9 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
             f"        <span style='color:#475569;'>公平概率 {_fmt_pcts(a1.get('pin_fair_probs'))} ｜ 竞彩返还 {_fmt_pcts(a1.get('jc_item_payouts'))}</span></td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:3px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>让球盘</td>"
             f"        <td style='padding:3px 0;border-top:1px solid #f1f5f9;'>竞彩({html.escape(ah.get('goal_line') or '0')}) <b>{_fmt_odds(ah.get('jc_hhad_odds'), 2)}</b> ｜ 平博亚盘主线 <b>{html.escape(ma_txt)}</b><br/>"
-            f"        <span style='color:#475569;'>等价概率 {_fmt_pcts(ah.get('equiv_fair_probs'))} ｜ 竞彩返还 {_fmt_pcts(ah.get('jc_hhad_item_payouts'))}</span></td></tr>"
+            f"        <span style='color:#475569;'>等价概率 {_fmt_pcts(ah.get('equiv_fair_probs'))} ｜ 竞彩返还 {_fmt_pcts(ah.get('jc_hhad_item_payouts'))}</span>{ah_peak_html}</td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:4px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>大小/总进球</td>"
-            f"        <td style='padding:4px 0;border-top:1px solid #f1f5f9;'>平博 <b>{html.escape(ou_txt)}</b> (大2.5: {pin_o25_txt}) ｜ 竞彩均值 <b>{jc_mean_txt}</b> (大2.5折算 {jc_o25_txt}){ttg_focus_line}{ttg_table}</td></tr>"
+            f"        <td style='padding:4px 0;border-top:1px solid #f1f5f9;'>平博 <b>{html.escape(ou_txt)}</b> (大2.5: {pin_o25_txt}) ｜ 竞彩均值 <b>{jc_mean_txt}</b> (大2.5折算 {jc_o25_txt}){tot_peak_html}{ttg_focus_line}{ttg_table}</td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:4px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>精确比分</td>"
             f"        <td style='padding:4px 0;border-top:1px solid #f1f5f9;color:#334155;'>{cs_pills_html}{cs_grid_html}</td></tr>"
             f"  </table>"
@@ -263,6 +302,22 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
         if warnings
         else ""
     )
+
+    ledger_html = ""
+    if ledger_summary and ledger_summary.get("settled_count", 0) > 0 and ledger_summary.get("items"):
+        badges = []
+        for it in ledger_summary["items"]:
+            roi_txt = f" · ROI {it['roi_pct']:+.1f}%" if it.get("roi_pct") is not None else ""
+            badges.append(
+                f"<span style='display:inline-block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:3px 7px;font-size:11.5px;margin:2px 4px 2px 0;'>"
+                f"<b>{html.escape(it['name'])}</b> ({html.escape(it['desc'])}): "
+                f"<span style='color:#0369a1;font-weight:700;'>{it['hits']}/{it['count']} ({it['hit_rate']}%{roi_txt})</span></span>"
+            )
+        ledger_html = (
+            f"<div style='background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;margin-top:14px;font-size:12px;color:#334155;'>"
+            f"<div style='font-weight:700;margin-bottom:6px;color:#0f172a;'>📊 实战信号累计验证账本（已自动回填结算 {ledger_summary['settled_count']} 场，赛前锁存防幸存者偏差）</div>"
+            f"<div>{''.join(badges)}</div></div>"
+        )
 
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -288,6 +343,7 @@ def build_email_html(run_time_bj: str, analyses: list[dict], warnings: list[str]
       </table>
     </div>
     {''.join(cards)}
+    {ledger_html}
   </div>
 </body></html>"""
 
@@ -296,6 +352,7 @@ def send_email_report(
     run_time_bj: str,
     analyses: list[dict],
     warnings: list[str] | None = None,
+    ledger_summary: dict | None = None,
 ) -> tuple[bool, str]:
     """
     发送邮件报告。未配置 QQ_EMAIL / QQ_AUTH_CODE 或无在售场次时安全跳过。
@@ -315,7 +372,7 @@ def send_email_report(
     high_cnt = sum(1 for a in analyses if "高" in (a.get("risk", {}).get("risk_level") or ""))
     matched_cnt = sum(1 for a in analyses if a.get("matched_pinnacle"))
     subject = f"【平博×竞彩水位】{len(analyses)}场(匹配{matched_cnt} · 高风险{high_cnt}) · {run_time_bj}"
-    html_body = build_email_html(run_time_bj, analyses, warnings)
+    html_body = build_email_html(run_time_bj, analyses, warnings, ledger_summary=ledger_summary)
 
     msg = MIMEText(html_body, "html", "utf-8")
     msg["From"] = formataddr((str(Header("平博×竞彩水位监控", "utf-8")), sender))

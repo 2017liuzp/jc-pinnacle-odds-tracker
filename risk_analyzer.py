@@ -110,7 +110,13 @@ def _find_ah_line(ah_lines: list[dict], target_line: float) -> dict | None:
     return next((x for x in (ah_lines or []) if abs(x["line"] - target_line) < 1e-6), None)
 
 
-def _calc_handicap_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: dict | None) -> dict:
+def _calc_handicap_analysis(
+    jc: dict,
+    pin: dict,
+    prev_rec: dict | None,
+    init_rec: dict | None,
+    series: list[dict] | None = None,
+) -> dict:
     jc_hhad = jc.get("hhad")
     goal_line_str = jc.get("goal_line") or ""
     main_ah = pin.get("main_ah")
@@ -178,6 +184,31 @@ def _calc_handicap_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec
 
     jc_hhad_delta_init = [round(jc_hhad[i] - init_jc_hhad[i], 2) for i in range(3)] if (jc_hhad and init_jc_hhad) else None
 
+    # 盘中亚盘/主客胜极值记忆（防临场最后时刻短线回吐掩盖全天主趋势）
+    intraday_note = ""
+    pin_1x2 = pin.get("1x2")
+    if series and main_ah and pin_1x2 and len(pin_1x2) == 3:
+        hist_ahs = [
+            (r.get("pinnacle") or {}).get("main_ah")
+            for r in series
+            if isinstance((r.get("pinnacle") or {}).get("main_ah"), dict)
+        ]
+        hist_1x2s = [
+            (r.get("pinnacle") or {}).get("1x2")
+            for r in series
+            if isinstance((r.get("pinnacle") or {}).get("1x2"), list) and len((r.get("pinnacle") or {}).get("1x2")) == 3
+        ]
+        if pin_1x2[0] <= pin_1x2[2]:
+            min_line = min((x["line"] for x in hist_ahs), default=main_ah["line"])
+            min_odd = min((x[0] for x in hist_1x2s), default=pin_1x2[0])
+            if main_ah["line"] > min_line or (pin_1x2[0] - min_odd >= 0.07):
+                intraday_note = f"盘中让球峰值：平博曾探至 主{min_line:+g} / 主胜低至{min_odd:.3f}，临场有所回吐"
+        else:
+            max_line = max((x["line"] for x in hist_ahs), default=main_ah["line"])
+            min_odd = min((x[2] for x in hist_1x2s), default=pin_1x2[2])
+            if main_ah["line"] < max_line or (pin_1x2[2] - min_odd >= 0.07):
+                intraday_note = f"盘中让球峰值：平博曾探至 主{max_line:+g}(客{-max_line:+g}) / 客胜低至{min_odd:.3f}，临场有所回吐"
+
     signals: list[str] = []
     if hhad_item_payouts and jc_hhad_payout:
         for i, lbl in enumerate(("让胜", "让平", "让负")):
@@ -191,6 +222,8 @@ def _calc_handicap_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec
         signals.append(f"平博受让主盘({main_ah['line']:+g})客水偏高({main_ah['away']:.3f})，客穿盘有阻力")
     if ah_movement and ah_movement["line_diff"] != 0:
         signals.append(f"平博亚盘主线变盘：{ah_movement['init_line']:+g} -> {ah_movement['cur_line']:+g}")
+    if intraday_note:
+        signals.append(intraday_note)
 
     return {
         "goal_line": goal_line_str,
@@ -199,6 +232,7 @@ def _calc_handicap_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec
         "jc_hhad_delta_init": jc_hhad_delta_init,
         "pin_main_ah": main_ah,
         "ah_movement": ah_movement,
+        "intraday_note": intraday_note,
         "equiv_fair_probs": equiv_fair_probs,
         "equiv_source": equiv_source,
         "jc_hhad_ev": hhad_evs,
@@ -207,7 +241,13 @@ def _calc_handicap_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec
     }
 
 
-def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: dict | None) -> dict:
+def _calc_totals_analysis(
+    jc: dict,
+    pin: dict,
+    prev_rec: dict | None,
+    init_rec: dict | None,
+    series: list[dict] | None = None,
+) -> dict:
     jc_ttg = jc.get("ttg") or {}
     ou_25 = pin.get("ou_25")
     main_ou = pin.get("main_ou")
@@ -251,6 +291,17 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
         weights = {"0球": 0.0, "1球": 1.0, "2球": 2.0, "3球": 3.0, "4球": 4.0, "5球": 5.0, "6球": 6.0, "7+球": 7.4}
         jc_mean_goals = round(sum(ttg_probs[k] * weights.get(k, 0.0) for k in ttg_probs), 3)
 
+    # 竞彩 6球 + 7+球 分注合成 6+ 赔率与单项返还率（与平博 6+ 直接精确比价）
+    jc_6plus_odd = None
+    jc_6plus_payout = None
+    if jc_ttg.get("6球") and jc_ttg.get("7+球"):
+        o6, o7 = jc_ttg["6球"], jc_ttg["7+球"]
+        if o6 > 0 and o7 > 0:
+            jc_6plus_odd = round(1.0 / (1.0 / o6 + 1.0 / o7), 2)
+            if "6+" in pin_eg_probs:
+                jc_6plus_payout = round(pin_eg_probs["6+"] * jc_6plus_odd, 4)
+
+    init_main_ou = (init_rec or {}).get("pinnacle", {}).get("main_ou")
     init_ou25 = (init_rec or {}).get("pinnacle", {}).get("ou_25")
     init_ttg = (init_rec or {}).get("jc", {}).get("ttg") or {}
     pin_ou25_delta = None
@@ -294,16 +345,93 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
     for b in ttg_buckets:
         b["is_top2"] = b["label"] in top2_labels
     top2_goal_buckets = [b for b in ttg_buckets if b["is_top2"]]
-    best_goal_buckets = sorted(
+    raw_best_buckets = sorted(
         [b for b in ttg_buckets if b.get("jc_item_payout") is not None and b["jc_item_payout"] >= 0.88],
         key=lambda b: -b["jc_item_payout"],
-    )[:3]
+    )
     suppressed_goal_buckets = sorted(
         [b for b in ttg_buckets if b.get("jc_item_payout") is not None and b["jc_item_payout"] < 0.78],
         key=lambda b: b["jc_item_payout"],
     )[:3]
 
+    # 识别总进球「单边防大球 / 单边防小球」与「外盘大球先行·竞彩滞后」差价窗口
+    small_keys = ("0球", "1球", "2球")
+    high_keys = ("4球", "5球", "6球", "7+球")
+    small_up = sum(1 for k in small_keys if k in init_ttg and k in jc_ttg and (jc_ttg[k] - init_ttg[k]) >= 0.08)
+    small_down = sum(1 for k in small_keys if k in init_ttg and k in jc_ttg and (jc_ttg[k] - init_ttg[k]) <= -0.08)
+    high_down = sum(1 for k in high_keys if k in init_ttg and k in jc_ttg and (jc_ttg[k] - init_ttg[k]) <= -0.10)
+    high_up = sum(1 for k in high_keys if k in init_ttg and k in jc_ttg and (jc_ttg[k] - init_ttg[k]) >= 0.10)
+
+    ttg_shift_tag = ""
+    bait_goal_buckets: list[dict] = []
+    best_goal_buckets = raw_best_buckets[:3]
     signals: list[str] = []
+
+    if small_up >= 2 and small_down == 0 and high_down >= 3:
+        ttg_shift_tag = "单边防大球"
+        bait_goal_buckets = [b for b in raw_best_buckets if b["label"] in small_keys][:3]
+        best_goal_buckets = [b for b in raw_best_buckets if b["label"] not in small_keys][:3]
+        signals.append("总进球单边防大球：竞彩0~2球整排升赔↑、4~7+球整排降赔↓，小球高返还属放水弃子慎博")
+    elif small_down >= 2 and small_up == 0 and high_up >= 3:
+        ttg_shift_tag = "单边防小球"
+        bait_goal_buckets = [b for b in raw_best_buckets if b["label"] in high_keys][:3]
+        best_goal_buckets = [b for b in raw_best_buckets if b["label"] not in high_keys][:3]
+        signals.append("总进球单边防小球：竞彩0~2球整排降赔↓、4~7+球整排升赔↑，高球数高返还属放水弃子慎博")
+    else:
+        ou_line_rose = bool(main_ou and init_main_ou and main_ou["line"] > init_main_ou["line"])
+        ou25_steamed = bool(pin_ou25_delta and pin_ou25_delta["over_diff"] <= -0.06)
+        high_val = [b for b in ttg_buckets if b["label"] in ("4球", "5球") and (b.get("jc_item_payout") or 0) >= 0.86]
+        if (ou_line_rose or ou25_steamed) and high_down <= 1 and (high_val or (jc_6plus_payout and jc_6plus_payout >= 0.78)):
+            ttg_shift_tag = "外盘大球先行·竞彩滞后"
+            hv_parts = [f"{b['label']}[返{b['jc_item_payout']*100:.0f}%]" for b in high_val]
+            if jc_6plus_payout and jc_6plus_payout >= 0.78:
+                hv_parts.append(f"6+合[返{jc_6plus_payout*100:.0f}%]")
+            signals.append(f"外盘大球先行·竞彩滞后：平博大球显著走深而竞彩高球数尚未跟砍({' '.join(hv_parts)})，属早盘高EV差价窗口")
+
+    # 盘中大小球极值记忆（防临场最后时刻短线回吐掩盖全天主趋势）
+    intraday_note = ""
+    if series:
+        hist_main_ous = [
+            (r.get("pinnacle") or {}).get("main_ou")
+            for r in series
+            if isinstance((r.get("pinnacle") or {}).get("main_ou"), dict)
+        ]
+        hist_ou25s = [
+            (r.get("pinnacle") or {}).get("ou_25")
+            for r in series
+            if isinstance((r.get("pinnacle") or {}).get("ou_25"), dict)
+        ]
+        hist_eg6s = [
+            ((r.get("pinnacle") or {}).get("exact_goals") or {}).get("6+")
+            for r in series
+            if ((r.get("pinnacle") or {}).get("exact_goals") or {}).get("6+")
+        ]
+        max_ou_l = max((x["line"] for x in hist_main_ous), default=None)
+        min_ou_l = min((x["line"] for x in hist_main_ous), default=None)
+        min_o25 = min((x["over"] for x in hist_ou25s), default=None)
+        min_u25 = min((x["under"] for x in hist_ou25s), default=None)
+        min_eg6 = min(hist_eg6s, default=None)
+        if (main_ou and max_ou_l is not None and max_ou_l > main_ou["line"]) or (
+            ou_25 and min_o25 is not None and (ou_25["over"] - min_o25) >= 0.07
+        ):
+            parts_p = []
+            if max_ou_l is not None:
+                parts_p.append(f"主线曾升{max_ou_l:g}球")
+            if min_o25 is not None:
+                parts_p.append(f"大2.5低至{min_o25:.3f}")
+            if min_eg6 is not None:
+                parts_p.append(f"6+低至{min_eg6}")
+            intraday_note = f"盘中大球峰值：平博{' / '.join(parts_p)}，临场小幅回吐"
+        elif (main_ou and min_ou_l is not None and min_ou_l < main_ou["line"]) or (
+            ou_25 and min_u25 is not None and (ou_25["under"] - min_u25) >= 0.07
+        ):
+            parts_p = []
+            if min_ou_l is not None:
+                parts_p.append(f"主线曾降{min_ou_l:g}球")
+            if min_u25 is not None:
+                parts_p.append(f"小2.5低至{min_u25:.3f}")
+            intraday_note = f"盘中小球峰值：平博{' / '.join(parts_p)}，临场有所回升"
+
     if pin_over25 is not None and jc_over25 is not None:
         gap = round((jc_over25 - pin_over25) * 100.0, 1)
         if abs(gap) >= 4.0:
@@ -311,6 +439,8 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
     if pin_ou25_delta and abs(pin_ou25_delta["over_diff"]) >= 0.06:
         direction = "大球降水" if pin_ou25_delta["over_diff"] < 0 else "大球升水"
         signals.append(f"平博2.5球{direction}({pin_ou25_delta['over_diff']:+.3f})")
+    if intraday_note:
+        signals.append(intraday_note)
 
     return {
         "pin_main_ou": main_ou,
@@ -324,11 +454,16 @@ def _calc_totals_analysis(jc: dict, pin: dict, prev_rec: dict | None, init_rec: 
         "jc_over25_prob": jc_over25,
         "jc_2_3_prob": jc_2_3_prob,
         "jc_implied_mean_goals": jc_mean_goals,
+        "jc_6plus_odd": jc_6plus_odd,
+        "jc_6plus_payout": jc_6plus_payout,
         "jc_ttg_deltas": jc_ttg_deltas,
         "ttg_buckets": ttg_buckets,
         "top2_goal_buckets": top2_goal_buckets,
         "best_goal_buckets": best_goal_buckets,
+        "bait_goal_buckets": bait_goal_buckets,
         "suppressed_goal_buckets": suppressed_goal_buckets,
+        "ttg_shift_tag": ttg_shift_tag,
+        "intraday_note": intraday_note,
         "signals": signals,
     }
 
@@ -513,11 +648,17 @@ def _calc_risk_assessment(a_1x2: dict, a_hc: dict, a_tot: dict, a_cs: dict) -> d
     }
 
 
-def analyze_match(jc: dict, pin: dict | None, prev_rec: dict | None = None, init_rec: dict | None = None) -> dict:
+def analyze_match(
+    jc: dict,
+    pin: dict | None,
+    prev_rec: dict | None = None,
+    init_rec: dict | None = None,
+    series: list[dict] | None = None,
+) -> dict:
     pin = pin or {}
     a_1x2 = _calc_1x2_analysis(jc, pin, prev_rec, init_rec)
-    a_hc = _calc_handicap_analysis(jc, pin, prev_rec, init_rec)
-    a_tot = _calc_totals_analysis(jc, pin, prev_rec, init_rec)
+    a_hc = _calc_handicap_analysis(jc, pin, prev_rec, init_rec, series=series)
+    a_tot = _calc_totals_analysis(jc, pin, prev_rec, init_rec, series=series)
     a_cs = _calc_correct_score_analysis(jc, pin, init_rec)
     risk = _calc_risk_assessment(a_1x2, a_hc, a_tot, a_cs)
 
