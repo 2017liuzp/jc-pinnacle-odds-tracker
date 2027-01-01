@@ -42,6 +42,86 @@ class TestTracker(unittest.TestCase):
         self.assertIn("周五999_未知新军_斯托克城", matched)
         self.assertEqual(matched["周五999_未知新军_斯托克城"]["home_en"], "Unmapped Newly Promoted")
 
+    def test_leeds_moneyline_recovered_when_league_dump_omits_prices(self):
+        from datetime import datetime, timezone
+
+        ko = datetime(2027, 1, 1, 20, 0, tzinfo=timezone.utc).timestamp()
+        fake_leagues = [{"id": 1980, "name": "England - Premier League", "matchupCount": 1}]
+        fake_bundle = {
+            "matchups": [{
+                "id": 1642354461,
+                "type": "matchup",
+                "units": "Regular",
+                "startTime": "2027-01-01T20:00:00Z",
+                "participants": [
+                    {"alignment": "home", "name": "Leeds United"},
+                    {"alignment": "away", "name": "Everton"},
+                ],
+            }],
+            "markets": [],
+        }
+        related = [
+            {
+                "matchupId": 1642354461,
+                "period": 0,
+                "type": "moneyline",
+                "prices": [
+                    {"designation": "home", "price": -117},
+                    {"designation": "draw", "price": 256},
+                    {"designation": "away", "price": 369},
+                ],
+            },
+            {
+                "matchupId": 1642354461,
+                "period": 0,
+                "type": "spread",
+                "isAlternate": False,
+                "prices": [
+                    {"designation": "home", "price": -116, "points": -0.5},
+                    {"designation": "away", "price": 105, "points": 0.5},
+                ],
+            },
+        ]
+        jc_item = {
+            "key": "周五009_利兹联_埃弗顿",
+            "league": "英超",
+            "home": "利兹联",
+            "away": "埃弗顿",
+            "kickoff_ts": ko,
+        }
+        with patch("pinnacle_client.fetch_active_soccer_leagues", return_value=fake_leagues), \
+             patch("pinnacle_client.fetch_league_bundle", return_value=fake_bundle), \
+             patch("pinnacle_client.fetch_related_straight_markets", return_value=related) as related_fetch:
+            matched = pin_cli.match_pinnacle_events([jc_item])
+        related_fetch.assert_called_once_with(1642354461)
+        row = matched["周五009_利兹联_埃弗顿"]
+        self.assertEqual(len(row["1x2"]), 3)
+        self.assertIsNotNone(row["main_ah"])
+        self.assertAlmostEqual(row["main_ah"]["line"], -0.5)
+
+        # 联赛包里已有三项盘时，不再额外请求单场
+        fake_bundle["markets"] = related
+        with patch("pinnacle_client.fetch_active_soccer_leagues", return_value=fake_leagues), \
+             patch("pinnacle_client.fetch_league_bundle", return_value=fake_bundle), \
+             patch("pinnacle_client.fetch_related_straight_markets", return_value=related) as related_fetch:
+            pin_cli.match_pinnacle_events([jc_item])
+        related_fetch.assert_not_called()
+
+    def test_carry_forward_last_good_pinnacle_when_prices_blank(self):
+        blank = {"matchup_id": 1642354461, "home_en": "Leeds United", "away_en": "Everton", "1x2": None, "main_ah": None}
+        series = [{
+            "pinnacle": {
+                "1x2": [1.833, 3.61, 4.78],
+                "main_ah": {"line": -0.5, "home": 1.833, "away": 2.09, "is_alt": False},
+            }
+        }]
+        healed = pin_cli.fill_missing_pinnacle_from_history(blank, series)
+        self.assertEqual(healed["1x2"], [1.833, 3.61, 4.78])
+        self.assertTrue(healed["odds_carried_forward"])
+        self.assertEqual(healed["matchup_id"], 1642354461)
+        fresh = {"matchup_id": 1, "1x2": [1.9, 3.4, 4.2]}
+        self.assertIs(pin_cli.fill_missing_pinnacle_from_history(fresh, series), fresh)
+
     def test_handicap_equivalence_and_defensive_suppression(self):
         jc = {
             "key": "周三002_曼联_桑德兰",

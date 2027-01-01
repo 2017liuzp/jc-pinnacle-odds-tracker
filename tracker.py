@@ -12,7 +12,7 @@ from pathlib import Path
 from ai_attribution import enrich_analyses_with_ai
 from emailer import send_email_report
 from jingcai_client import fetch_jingcai_matches
-from pinnacle_client import match_pinnacle_events
+from pinnacle_client import fill_missing_pinnacle_from_history, match_pinnacle_events
 from report_builder import build_html_dashboard, build_markdown_report
 from risk_analyzer import analyze_match
 from settlement import (
@@ -69,8 +69,8 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
 
     for jc in jc_matches:
         key = jc["key"]
-        pin = pin_map.get(key)
         series: list[dict] = history.get(key) or []
+        pin = fill_missing_pinnacle_from_history(pin_map.get(key), series)
 
         init_rec = series[0] if series else None
         prev_rec = series[-1] if series else None

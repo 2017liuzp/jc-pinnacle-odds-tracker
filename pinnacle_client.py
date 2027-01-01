@@ -67,7 +67,73 @@ def fetch_active_soccer_leagues() -> list[dict]:
 def fetch_league_bundle(league_id: int) -> dict:
     matchups = _get_json(f"/leagues/{league_id}/matchups") or []
     markets = _get_json(f"/leagues/{league_id}/markets/straight") or []
+    if not isinstance(matchups, list):
+        matchups = []
+    if not isinstance(markets, list):
+        markets = []
     return {"matchups": matchups, "markets": markets}
+
+
+def fetch_related_straight_markets(matchup_id: int) -> list[dict]:
+    """联赛大包偶发漏掉单场水位时，按比赛补拉关联 straight 盘。"""
+    try:
+        data = _get_json(f"/matchups/{matchup_id}/markets/related/straight")
+    except Exception:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [mk for mk in data if isinstance(mk, dict)]
+
+
+def _has_full_moneyline(markets: list, mid: int) -> bool:
+    for mk in markets or []:
+        if not isinstance(mk, dict):
+            continue
+        if mk.get("matchupId") != mid or mk.get("period") != 0 or mk.get("type") != "moneyline":
+            continue
+        des = {pr.get("designation") for pr in (mk.get("prices") or []) if isinstance(pr, dict)}
+        if {"home", "draw", "away"} <= des:
+            return True
+    return False
+
+
+def _merge_markets(base: list, extra: list) -> list:
+    if not extra:
+        return list(base or [])
+    extra_ids = {mk.get("matchupId") for mk in extra}
+    kept = [mk for mk in (base or []) if isinstance(mk, dict) and mk.get("matchupId") not in extra_ids]
+    return kept + extra
+
+
+_PRICE_KEYS = (
+    "1x2",
+    "ah_lines",
+    "main_ah",
+    "three_way_handicap",
+    "ou_lines",
+    "main_ou",
+    "ou_25",
+    "exact_goals",
+    "correct_score",
+)
+
+
+def fill_missing_pinnacle_from_history(pin: dict | None, series: list[dict] | None) -> dict | None:
+    """本场已匹配但三项盘整包为空时，沿用最近一笔有效平博水位，避免误报缺平博。"""
+    if not pin or pin.get("1x2"):
+        return pin
+    for rec in reversed(series or []):
+        prev = (rec or {}).get("pinnacle") or {}
+        if not prev.get("1x2"):
+            continue
+        healed = dict(pin)
+        for k in _PRICE_KEYS:
+            if not healed.get(k) and prev.get(k):
+                healed[k] = prev[k]
+        if healed.get("1x2"):
+            healed["odds_carried_forward"] = True
+            return healed
+    return pin
 
 
 def _extract_correct_score(special_matchups: list[dict], markets_by_mid: dict[int, list[dict]], home_name: str, away_name: str) -> dict[str, float]:
@@ -234,6 +300,16 @@ def match_pinnacle_events(jc_matches: list[dict]) -> dict[str, dict]:
             continue
 
         mid = matched_reg["id"]
+        markets = matched_bundle.get("markets") or []
+        if not isinstance(markets, list):
+            markets = []
+            matched_bundle["markets"] = markets
+        if not _has_full_moneyline(markets, mid):
+            extra = fetch_related_straight_markets(mid)
+            if extra:
+                markets = _merge_markets(markets, extra)
+                matched_bundle["markets"] = markets
+
         parts = matched_reg.get("participants") or []
         home_p = next(p for p in parts if p.get("alignment") == "home")
         away_p = next(p for p in parts if p.get("alignment") == "away")
