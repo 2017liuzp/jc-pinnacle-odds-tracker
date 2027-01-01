@@ -23,10 +23,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - << 'PY'
+          import os
           import time
           from datetime import datetime, timedelta, timezone
           import subprocess
 
+          REPO = os.environ["GITHUB_REPOSITORY"]
           MIN_GAP = 12 * 60
           MAX_SLEEP = int(5.5 * 3600)
 
@@ -41,20 +43,26 @@ jobs:
                   t += timedelta(minutes=1)
               raise SystemExit("找不到下一班")
 
+          def dispatch(workflow, *fields):
+              cmd = ["gh", "workflow", "run", workflow, "--repo", REPO, "--ref", "main"]
+              for field in fields:
+                  cmd.extend(["-f", field])
+              result = subprocess.run(cmd, text=True, capture_output=True)
+              if result.stdout:
+                  print(result.stdout, flush=True)
+              if result.returncode != 0:
+                  print(result.stderr, flush=True)
+                  raise SystemExit(result.returncode)
+
           now = datetime.now(timezone.utc)
           slot = next_slot(now)
           delay = int((slot - now).total_seconds())
-          print(f"现在 {now:%Y-%m-%d %H:%M} UTC，下一班 {slot:%Y-%m-%d %H:%M} UTC，间隔 {delay} 秒")
+          print(f"现在 {now:%Y-%m-%d %H:%M} UTC，下一班 {slot:%Y-%m-%d %H:%M} UTC，间隔 {delay} 秒", flush=True)
           if delay > MAX_SLEEP:
-              print(f"间隔超过 {MAX_SLEEP} 秒，先睡到上限再重新接力")
+              print(f"间隔超过 {MAX_SLEEP} 秒，先睡到上限再重新接力", flush=True)
               time.sleep(MAX_SLEEP)
-              subprocess.check_call(["gh", "workflow", "run", "relay.yml", "--ref", "main"])
+              dispatch("relay.yml")
           else:
               time.sleep(delay)
-              subprocess.check_call([
-                  "gh", "workflow", "run", "track_odds.yml", "--ref", "main",
-                  "-f", "chained=true",
-                  "-f", "send_email=true",
-                  "-f", "include_ended=false",
-              ])
+              dispatch("track_odds.yml", "chained=true", "send_email=true", "include_ended=false")
           PY
