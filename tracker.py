@@ -53,6 +53,9 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
     run_ts = now_bj.isoformat(timespec="seconds")
     run_hm = now_bj.strftime("%Y-%m-%d %H:%M")
 
+    prev_latest = _load_json(LATEST_JSON_FILE, {})
+    prev_updated_raw = str(prev_latest.get("updated_at") or "").strip()
+
     jc_matches, warnings = fetch_jingcai_matches(include_ended=include_ended)
     pin_map = match_pinnacle_events(jc_matches) if jc_matches else {}
 
@@ -172,9 +175,21 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
     else:
         send_flag = send_email
     change_only = os.getenv("EMAIL_ON_CHANGE_ONLY", "").strip().lower() in ("1", "true", "yes")
+    is_schedule = os.getenv("GITHUB_EVENT_NAME", "").strip() == "schedule"
+    recent_sent = False
+    if is_schedule and prev_updated_raw:
+        try:
+            age_sec = now_bj.timestamp() - datetime.fromisoformat(prev_updated_raw).timestamp()
+            if 0 <= age_sec < 18 * 60:
+                recent_sent = True
+        except Exception:
+            pass
+
     email_status = "未触发邮件发送"
     if send_flag:
-        if change_only and changed_count == 0:
+        if recent_sent:
+            email_status = "18分钟内已有准点任务采集推送，跳过 schedule 重复发信"
+        elif change_only and changed_count == 0:
             email_status = "水位无变化且开启 EMAIL_ON_CHANGE_ONLY，跳过发信"
         else:
             _, email_status = send_email_report(run_hm, analyses, warnings, ledger_summary=ledger_summary)

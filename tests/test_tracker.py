@@ -313,6 +313,68 @@ class TestAiAttribution(unittest.TestCase):
                     self.assertTrue(captured_prompts[0][1])
                     self.assertIn("double injury concern", captured_prompts[0][0])
 
+    def test_gemini_pro_primary_search_fallback_and_cache_upgrade(self):
+        anomalous = {
+            "match_key": "周五004_沃特福德_女王巡游",
+            "match_num": "周五004",
+            "league": "英冠",
+            "home": "沃特福德",
+            "away": "女王巡游",
+            "kickoff_str": "01-01 23:00",
+            "pinnacle_teams": "Watford vs Queens Park Rangers",
+            "1x2": {"pin_odds": [2.88, 3.60, 2.37], "pin_delta_init": [0.12, 0.0, -0.09], "pin_delta_prev": [0.0, 0.0, 0.0], "pin_prob_delta_pct": [-1.8, 0.0, 1.8], "signals": []},
+            "handicap": {"goal_line": "+1", "pin_main_ah": {"line": 0.25, "home": 1.85, "away": 2.02}, "ah_movement": {}, "signals": []},
+            "totals": {"signals": []},
+            "correct_score": {"top_scores": []},
+            "risk": {"risk_score": 65, "risk_level": "高风险", "market_tag": "高危诱盘", "factors": []},
+        }
+
+        # 1) 原生 generateContent + google_search 联网返回（自动过滤 thought 思维块）
+        native_resp = {
+            "candidates": [{
+                "content": {
+                    "parts": [
+                        {"thought": True, "text": "内部推理过程不应展示"},
+                        {"text": "沃特福德主力中场停赛，平博降客胜有伤停支撑，建议顺看客不败。"},
+                    ]
+                },
+                "groundingMetadata": {"webSearchQueries": ["Watford vs QPR team news"]},
+            }]
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "ai_cache.json"
+            # 旧缓存是 MINIMAX，配置 GEMINI_API_KEY 后应自动升级替换为 GEMINI Pro
+            cache_file.write_text(
+                '{"周五004_沃特福德_女王巡游": {"ts": 10000.0, "summary": "旧MINIMAX结论", "source": "MINIMAX(MiniMax-M2.5+GoogleNews联网)", "pin_odds": [2.88, 3.60, 2.37], "ah_line": 0.25}}',
+                encoding="utf-8",
+            )
+            with patch.dict(os.environ, {"GEMINI_API_KEY": "g-test", "DASHSCOPE_API_KEY": "sk-test"}, clear=False):
+                with patch("ai_attribution._post_json", return_value=native_resp):
+                    _, st = ai_attr.enrich_analyses_with_ai([anomalous], cache_file, now_ts=10300.0)
+                    self.assertEqual(st["called"], 1)
+                    self.assertEqual(anomalous["ai_attribution"]["source"], "GEMINI联网(gemini-3.1-pro-preview)")
+                    self.assertNotIn("内部推理", anomalous["ai_attribution"]["summary"])
+                    self.assertIn("主力中场停赛", anomalous["ai_attribution"]["summary"])
+
+                # 2) 若原生 google_search 工具报 400，则自动回退至 OpenAI 兼容接口 + GoogleNews 实时新闻 + 4000 token 思维预算
+                anomalous.pop("ai_attribution")
+                cache_file.write_text("{}", encoding="utf-8")
+                calls = []
+                def _mock_post(url, headers, payload, timeout=45):
+                    calls.append((url, payload))
+                    if ":generateContent" in url:
+                        raise RuntimeError("HTTP 400(google_search not supported)")
+                    return {"choices": [{"message": {"content": "结合GoogleNews伤停标题，客队阵容更齐整。"}}]}
+
+                with patch("ai_attribution._post_json", side_effect=_mock_post), \
+                     patch("ai_attribution.fetch_google_news_headlines", return_value=["[Thu, 31 Dec] Watford injury blow before QPR"]):
+                    _, st2 = ai_attr.enrich_analyses_with_ai([anomalous], cache_file, now_ts=10600.0)
+                    self.assertEqual(st2["called"], 1)
+                    self.assertEqual(anomalous["ai_attribution"]["source"], "GEMINI(gemini-3.1-pro-preview+GoogleNews联网)")
+                    compat_payload = calls[-1][1]
+                    self.assertEqual(compat_payload["model"], "gemini-3.1-pro-preview")
+                    self.assertGreaterEqual(compat_payload["max_completion_tokens"], 4000)
+
 
 import settlement as stl
 

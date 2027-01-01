@@ -87,6 +87,9 @@ def _needs_refresh(cached_entry: dict | None, analysis: dict, now_ts: float, coo
     # 若旧缓存是未联网模式，10分钟后自动重新尝试联网检索升级
     if "未联网" in str(cached_entry.get("source") or "") and age >= 600:
         return True
+    # 若已配置 GEMINI_API_KEY 而旧缓存仍为其他降级模型（如 MINIMAX），自动升级为 Gemini Pro
+    if _env("GEMINI_API_KEY") and not str(cached_entry.get("source") or "").startswith("GEMINI"):
+        return True
     # 若在冷却期内平博又发生明显二次变盘，立即重新归因
     old_pin = cached_entry.get("pin_odds") or []
     cur_pin = (analysis.get("1x2") or {}).get("pin_odds") or []
@@ -274,6 +277,93 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
     return None, last_err or "千问调用失败"
 
 
+def _clean_ai_text(raw: str) -> str:
+    return re.sub(r"^\s*<think>.*?</think>\s*", "", str(raw or ""), flags=re.S).strip()
+
+
+def _call_gemini_pro(analysis: dict, reasons: list[str]) -> tuple[str | None, str]:
+    """
+    优先调用 Gemini Pro (默认 gemini-3.1-pro-preview -> gemini-2.5-pro -> gemini-3-flash-preview)：
+    1) 先尝试原生 generateContent + google_search 实时联网检索；
+    2) 若当前密钥层级不支持原生 google_search 工具，则自动切换为 Google News RSS 实时新闻注入 + OpenAI 兼容接口（预留充足思维预算防截断）。
+    """
+    key = _env("GEMINI_API_KEY")
+    if not key:
+        return None, ""
+
+    primary = _env("GEMINI_MODEL", "gemini-3.1-pro-preview")
+    fb = _env("GEMINI_FALLBACK_MODEL", "gemini-3-flash-preview")
+    models = [
+        m for m in dict.fromkeys([primary, "gemini-2.5-pro", fb, "gemini-2.5-flash"])
+        if m and re.fullmatch(r"[A-Za-z0-9_./:-]{1,100}", m)
+    ]
+
+    last_err = ""
+    search_prompt = _build_prompt(analysis, reasons, with_search=True)
+    for model in models[:2]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": search_prompt}]}],
+            "tools": [{"google_search": {}}],
+            "generationConfig": {
+                "temperature": 0.2,
+                "maxOutputTokens": 3000,
+            },
+        }
+        try:
+            data = _post_json(url, {"x-goog-api-key": key}, payload, timeout=45)
+            cands = data.get("candidates") or []
+            if cands:
+                parts = ((cands[0].get("content") or {}).get("parts") or [])
+                txt = "".join(
+                    str(p.get("text") or "")
+                    for p in parts
+                    if isinstance(p, dict) and not p.get("thought")
+                )
+                txt = _clean_ai_text(txt)
+                if txt:
+                    gm = cands[0].get("groundingMetadata") or {}
+                    grounded = bool(gm.get("webSearchQueries") or gm.get("groundingChunks") or gm.get("searchEntryPoint"))
+                    tag = "GEMINI联网" if grounded else "GEMINI"
+                    return txt, f"{tag}({model})"
+            last_err = f"{model}(search): 返回为空"
+        except Exception as exc:
+            last_err = f"{model}(search): {exc}"
+            if "HTTP 401" in str(exc):
+                return None, f"GEMINI: {exc}"
+            continue
+
+    news_headlines = fetch_google_news_headlines(analysis)
+    rss_prompt = _build_prompt(analysis, reasons, with_search=False, news_headlines=news_headlines)
+    tag = "+GoogleNews联网" if news_headlines else "·未联网"
+    compat_url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+
+    for model in models:
+        is_pro = "pro" in model.lower()
+        payload = {
+            "model": model,
+            "messages": [{"role": "user", "content": rss_prompt}],
+            "max_completion_tokens": 4000 if is_pro else 1200,
+            "reasoning_effort": "low",
+            "temperature": 0.2,
+        }
+        try:
+            data = _post_json(compat_url, {"Authorization": f"Bearer {key}"}, payload, timeout=45)
+            choices = data.get("choices") or []
+            if choices:
+                txt = _clean_ai_text((choices[0].get("message") or {}).get("content") or "")
+                if txt:
+                    return txt, f"GEMINI({model}{tag})"
+            last_err = f"{model}: 返回为空"
+        except Exception as exc:
+            last_err = f"GEMINI({model}): {exc}"
+            if "HTTP 401" in str(exc):
+                break
+            continue
+
+    return None, last_err or "GEMINI调用失败"
+
+
 def _call_openai_compat(prompt: str, has_web_news: bool = False) -> tuple[str | None, str]:
     candidates = []
     if _env("DASHSCOPE_API_KEY"):
@@ -299,13 +389,6 @@ def _call_openai_compat(prompt: str, has_web_news: bool = False) -> tuple[str | 
             _env("DEEPSEEK_API_KEY"),
             _env("DEEPSEEK_MODEL", "deepseek-chat"),
         ))
-    if _env("GEMINI_API_KEY"):
-        candidates.append((
-            "GEMINI",
-            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-            _env("GEMINI_API_KEY"),
-            _env("GEMINI_MODEL", "gemini-2.5-flash"),
-        ))
     if _env("OPENAI_API_KEY"):
         candidates.append((
             "OPENAI",
@@ -327,7 +410,7 @@ def _call_openai_compat(prompt: str, has_web_news: bool = False) -> tuple[str | 
             data = _post_json(url, {"Authorization": f"Bearer {key}"}, payload)
             choices = data.get("choices") or []
             if choices:
-                txt = ((choices[0].get("message") or {}).get("content") or "").strip()
+                txt = _clean_ai_text((choices[0].get("message") or {}).get("content") or "")
                 if txt:
                     return txt, f"{name}({model}{tag})"
         except Exception as exc:
@@ -348,7 +431,7 @@ def enrich_analyses_with_ai(
     返回 (analyses, stats)。
     """
     ref_ts = now_ts if now_ts is not None else time.time()
-    limit = max_calls if max_calls is not None else max(0, min(5, int(_env("AI_ATTR_MAX_MATCHES", "2"))))
+    limit = max_calls if max_calls is not None else max(0, min(6, int(_env("AI_ATTR_MAX_MATCHES", "4"))))
 
     cache: dict = {}
     if cache_path.exists():
@@ -357,9 +440,10 @@ def enrich_analyses_with_ai(
         except Exception:
             cache = {}
 
+    has_gemini = bool(_env("GEMINI_API_KEY"))
     has_dashscope = bool(_env("DASHSCOPE_API_KEY"))
-    has_compat = any(_env(k) for k in ("QINIU_API_KEY", "DEEPSEEK_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"))
-    if not has_dashscope and not has_compat:
+    has_compat = any(_env(k) for k in ("QINIU_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY"))
+    if not has_gemini and not has_dashscope and not has_compat:
         return analyses, {"triggered": 0, "called": 0, "cached": 0, "note": "未配置 AI 密钥，跳过归因"}
 
     candidates: list[tuple[int, dict, list[str]]] = []
@@ -372,6 +456,7 @@ def enrich_analyses_with_ai(
     called = 0
     cached_hits = 0
     errors: list[str] = []
+    prefer_gemini = _env("AI_PRIMARY", "GEMINI").upper() == "GEMINI"
 
     for _, a, reasons in candidates:
         key = a["match_key"]
@@ -392,15 +477,26 @@ def enrich_analyses_with_ai(
         summary: str | None = None
         source = ""
         err_msg = ""
-        if has_dashscope:
+        if has_gemini and prefer_gemini:
             try:
-                summary, res_info = _call_dashscope_search(_build_prompt(a, reasons, with_search=True))
+                summary, res_info = _call_gemini_pro(a, reasons)
                 if summary:
                     source = res_info
                 elif res_info:
                     err_msg = res_info
             except Exception as exc:
                 err_msg = str(exc)
+
+        if not summary and has_dashscope:
+            try:
+                summary, res_info = _call_dashscope_search(_build_prompt(a, reasons, with_search=True))
+                if summary:
+                    source = res_info
+                elif res_info:
+                    err_msg = (err_msg + " | " + res_info).strip(" | ")
+            except Exception as exc:
+                err_msg = (err_msg + " | " + str(exc)).strip(" | ")
+
         if not summary and (has_compat or has_dashscope):
             news_headlines = fetch_google_news_headlines(a)
             summary, res_info = _call_openai_compat(
@@ -411,6 +507,16 @@ def enrich_analyses_with_ai(
                 source = res_info
             elif res_info and res_info not in err_msg:
                 err_msg = (err_msg + " | " + res_info).strip(" | ")
+
+        if not summary and has_gemini and not prefer_gemini:
+            try:
+                summary, res_info = _call_gemini_pro(a, reasons)
+                if summary:
+                    source = res_info
+                elif res_info and res_info not in err_msg:
+                    err_msg = (err_msg + " | " + res_info).strip(" | ")
+            except Exception as exc:
+                err_msg = (err_msg + " | " + str(exc)).strip(" | ")
 
         if summary:
             called += 1

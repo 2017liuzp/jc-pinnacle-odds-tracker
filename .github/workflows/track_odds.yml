@@ -41,13 +41,18 @@ jobs:
 
       - name: Fetch Pinnacle & Jingcai odds and analyze risk
         env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           INCLUDE_ENDED: ${{ inputs.include_ended || 'false' }}
           SEND_EMAIL: ${{ inputs.send_email || 'true' }}
           EMAIL_ON_CHANGE_ONLY: ${{ vars.EMAIL_ON_CHANGE_ONLY || 'false' }}
-          AI_ATTR_MAX_MATCHES: ${{ vars.AI_ATTR_MAX_MATCHES || '2' }}
+          AI_ATTR_MAX_MATCHES: ${{ vars.AI_ATTR_MAX_MATCHES || '4' }}
+          AI_PRIMARY: ${{ vars.AI_PRIMARY || 'GEMINI' }}
           QQ_EMAIL: ${{ secrets.QQ_EMAIL }}
           QQ_AUTH_CODE: ${{ secrets.QQ_AUTH_CODE }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-pro-preview' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3-flash-preview' }}
           DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
           DASHSCOPE_WORKSPACE: ${{ vars.DASHSCOPE_WORKSPACE }}
           QWEN_SEARCH_MODEL: ${{ vars.QWEN_SEARCH_MODEL || 'qwen3.7-plus' }}
@@ -55,7 +60,6 @@ jobs:
           QINIU_BASE_URL: ${{ vars.QINIU_BASE_URL }}
           QINIU_MODEL: ${{ vars.QINIU_MODEL }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python tracker.py
 
