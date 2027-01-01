@@ -425,22 +425,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
-      "risk_score": 62,
+      "risk_score": 61,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 58.37,
+      "favorite_prob": 58.61,
       "jc_odds": [
         1.47,
         4.27,
         4.45
       ],
       "pin_odds": [
-        1.658,
-        4.64,
-        4.66
+        1.649,
+        4.66,
+        4.68
       ],
       "goal_line": "-1"
     },
@@ -458,7 +458,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 42,
@@ -499,22 +499,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 64,
       "market_tag": "",
       "favorite": "客胜",
-      "favorite_prob": 45.56,
+      "favorite_prob": 45.75,
       "jc_odds": [
         3.21,
         3.2,
         1.94
       ],
       "pin_odds": [
-        3.56,
+        3.58,
         3.57,
-        2.13
+        2.12
       ],
       "goal_line": "+1"
     },
@@ -532,13 +532,13 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 50,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 54.61,
+      "favorite_prob": 54.83,
       "jc_odds": [
         1.6,
         3.4,
@@ -546,8 +546,8 @@
       ],
       "pin_odds": [
         1.763,
-        3.74,
-        4.9
+        3.77,
+        4.95
       ],
       "goal_line": "-1"
     },
@@ -565,13 +565,13 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
-      "risk_score": 85,
+      "risk_score": 86,
       "market_tag": "",
       "favorite": "客胜",
-      "favorite_prob": 39.53,
+      "favorite_prob": 39.17,
       "jc_odds": [
         2.79,
         3.15,
@@ -579,8 +579,8 @@
       ],
       "pin_odds": [
         2.84,
-        3.64,
-        2.44
+        3.65,
+        2.48
       ],
       "goal_line": "+1"
     },
@@ -598,22 +598,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 52,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 42.89,
+      "favorite_prob": 42.93,
       "jc_odds": [
-        1.96,
+        2.01,
         3.0,
-        3.38
+        3.25
       ],
       "pin_odds": [
-        2.25,
-        3.36,
-        3.4
+        2.26,
+        3.38,
+        3.42
       ],
       "goal_line": "-1"
     },
@@ -631,22 +631,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 46,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 48.92,
+      "favorite_prob": 49.01,
       "jc_odds": [
         1.73,
         3.35,
         3.8
       ],
       "pin_odds": [
-        1.971,
-        3.56,
-        4.02
+        1.98,
+        3.59,
+        4.05
       ],
       "goal_line": "-1"
     },
@@ -664,22 +664,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 79,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 40.74,
+      "favorite_prob": 40.81,
       "jc_odds": [
         2.1,
         3.06,
         2.97
       ],
       "pin_odds": [
-        2.37,
-        3.51,
-        3.04
+        2.38,
+        3.54,
+        3.06
       ],
       "goal_line": "-1"
     },
@@ -696,16 +696,16 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-01T10:30:50+08:00",
+          "ts": "2027-01-01T11:20:32+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "+1",
-          "jc_odd": 4.45,
-          "payout": 0.9616
+          "jc_odd": 4.35,
+          "payout": 0.94
         }
       },
       "settled": false,
-      "updated_at": "2027-01-01T10:30:50+08:00",
+      "updated_at": "2027-01-01T11:20:32+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 52,
@@ -713,9 +713,9 @@
       "favorite": "客胜",
       "favorite_prob": 42.73,
       "jc_odds": [
-        2.8,
+        2.9,
         3.15,
-        2.15
+        2.1
       ],
       "pin_odds": [
         3.29,
@@ -723,6 +723,1102 @@
         2.26
       ],
       "goal_line": "+1"
+    },
+    "周六001_悉尼FC_布里斯班": {
+      "match_key": "周六001_悉尼FC_布里斯班",
+      "match_num": "周六001",
+      "league": "澳超",
+      "home": "悉尼FC",
+      "away": "布里斯班",
+      "kickoff_str": "01-02 16:40",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false,
+        "hhad_high_value": {
+          "ts": "2027-01-01T11:20:32+08:00",
+          "side_idx": 0,
+          "side_label": "让胜",
+          "goal_line": "-1",
+          "jc_odd": 3.0,
+          "payout": 0.9405
+        }
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 40,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 54.95,
+      "jc_odds": [
+        1.61,
+        3.52,
+        4.27
+      ],
+      "pin_odds": [
+        1.73,
+        3.9,
+        4.6
+      ],
+      "goal_line": "-1"
+    },
+    "周六002_卡利亚里_热那亚": {
+      "match_key": "周六002_卡利亚里_热那亚",
+      "match_num": "周六002",
+      "league": "意甲",
+      "home": "卡利亚里",
+      "away": "热那亚",
+      "kickoff_str": "01-02 19:30",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": true,
+        "final_chicken_rib": false,
+        "hhad_high_value": {
+          "ts": "2027-01-01T11:20:32+08:00",
+          "side_idx": 0,
+          "side_label": "让胜",
+          "goal_line": "-1",
+          "jc_odd": 6.4,
+          "payout": 0.9536
+        }
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "高风险",
+      "risk_score": 60,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 35.05,
+      "jc_odds": [
+        2.43,
+        2.8,
+        2.7
+      ],
+      "pin_odds": [
+        2.77,
+        3.0,
+        2.98
+      ],
+      "goal_line": "-1"
+    },
+    "周六003_巴列卡诺_马竞": {
+      "match_key": "周六003_巴列卡诺_马竞",
+      "match_num": "周六003",
+      "league": "西甲",
+      "home": "巴列卡诺",
+      "away": "马竞",
+      "kickoff_str": "01-02 21:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 38,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 57.1,
+      "jc_odds": [
+        4.85,
+        3.88,
+        1.48
+      ],
+      "pin_odds": [
+        4.98,
+        4.12,
+        1.694
+      ],
+      "goal_line": "+1"
+    },
+    "周六004_佛罗伦萨_拉齐奥": {
+      "match_key": "周六004_佛罗伦萨_拉齐奥",
+      "match_num": "周六004",
+      "league": "意甲",
+      "home": "佛罗伦萨",
+      "away": "拉齐奥",
+      "kickoff_str": "01-02 22:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false,
+        "hhad_high_value": {
+          "ts": "2027-01-01T11:20:32+08:00",
+          "side_idx": 2,
+          "side_label": "让负",
+          "goal_line": "+1",
+          "jc_odd": 3.57,
+          "payout": 0.9639
+        }
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 46,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 49.18,
+      "jc_odds": [
+        3.02,
+        3.55,
+        1.9
+      ],
+      "pin_odds": [
+        3.63,
+        4.02,
+        1.971
+      ],
+      "goal_line": "+1"
+    },
+    "周六005_都灵_威尼斯": {
+      "match_key": "周六005_都灵_威尼斯",
+      "match_num": "周六005",
+      "league": "意甲",
+      "home": "都灵",
+      "away": "威尼斯",
+      "kickoff_str": "01-02 22:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": true,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "高风险",
+      "risk_score": 63,
+      "market_tag": "高危诱盘",
+      "favorite": "主胜",
+      "favorite_prob": 41.67,
+      "jc_odds": [
+        1.95,
+        3.15,
+        3.25
+      ],
+      "pin_odds": [
+        2.33,
+        3.26,
+        3.4
+      ],
+      "goal_line": "-1"
+    },
+    "周六011_莱万特_巴伦西亚": {
+      "match_key": "周六011_莱万特_巴伦西亚",
+      "match_num": "周六011",
+      "league": "西甲",
+      "home": "莱万特",
+      "away": "巴伦西亚",
+      "kickoff_str": "01-02 23:15",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 59,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 36.12,
+      "jc_odds": [
+        2.38,
+        3.0,
+        2.6
+      ],
+      "pin_odds": [
+        2.69,
+        3.33,
+        2.8
+      ],
+      "goal_line": "-1"
+    },
+    "周六012_布雷斯特_马赛": {
+      "match_key": "周六012_布雷斯特_马赛",
+      "match_num": "周六012",
+      "league": "法甲",
+      "home": "布雷斯特",
+      "away": "马赛",
+      "kickoff_str": "01-03 00:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 56,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 38.85,
+      "jc_odds": [
+        2.61,
+        3.3,
+        2.21
+      ],
+      "pin_odds": [
+        2.8,
+        3.67,
+        2.5
+      ],
+      "goal_line": "+1"
+    },
+    "周六013_罗马_弗洛西诺": {
+      "match_key": "周六013_罗马_弗洛西诺",
+      "match_num": "周六013",
+      "league": "意甲",
+      "home": "罗马",
+      "away": "弗洛西诺",
+      "kickoff_str": "01-03 01:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 39,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 66.22,
+      "jc_odds": [
+        1.34,
+        5.05,
+        5.15
+      ],
+      "pin_odds": [
+        1.459,
+        5.65,
+        5.79
+      ],
+      "goal_line": "-1"
+    },
+    "周六015_皇家社会_奥萨苏纳": {
+      "match_key": "周六015_皇家社会_奥萨苏纳",
+      "match_num": "周六015",
+      "league": "西甲",
+      "home": "皇家社会",
+      "away": "奥萨苏纳",
+      "kickoff_str": "01-03 01:30",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 36,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 58.81,
+      "jc_odds": [
+        1.48,
+        4.0,
+        4.68
+      ],
+      "pin_odds": [
+        1.645,
+        4.37,
+        5.08
+      ],
+      "goal_line": "-1"
+    },
+    "周六016_蒙扎_AC米兰": {
+      "match_key": "周六016_蒙扎_AC米兰",
+      "match_num": "周六016",
+      "league": "意甲",
+      "home": "蒙扎",
+      "away": "AC米兰",
+      "kickoff_str": "01-03 03:45",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": true,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "高风险",
+      "risk_score": 62,
+      "market_tag": "高危诱盘",
+      "favorite": "客胜",
+      "favorite_prob": 53.18,
+      "jc_odds": [
+        4.32,
+        3.75,
+        1.56
+      ],
+      "pin_odds": [
+        4.45,
+        3.86,
+        1.82
+      ],
+      "goal_line": "+1"
+    },
+    "周六017_西班牙人_巴萨": {
+      "match_key": "周六017_西班牙人_巴萨",
+      "match_num": "周六017",
+      "league": "西甲",
+      "home": "西班牙人",
+      "away": "巴萨",
+      "kickoff_str": "01-03 04:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": true,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "低风险",
+      "risk_score": 13,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 82.45,
+      "jc_odds": null,
+      "pin_odds": [
+        15.93,
+        8.37,
+        1.168
+      ],
+      "goal_line": "+2"
+    },
+    "周六018_图卢兹_昂热": {
+      "match_key": "周六018_图卢兹_昂热",
+      "match_num": "周六018",
+      "league": "法甲",
+      "home": "图卢兹",
+      "away": "昂热",
+      "kickoff_str": "01-03 04:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": true,
+        "final_high_trap": false,
+        "final_chicken_rib": true,
+        "hhad_high_value": {
+          "ts": "2027-01-01T11:20:32+08:00",
+          "side_idx": 2,
+          "side_label": "让负",
+          "goal_line": "-1",
+          "jc_odd": 2.81,
+          "payout": 0.9821
+        }
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "低风险",
+      "risk_score": 31,
+      "market_tag": "竞彩鸡肋盘",
+      "favorite": "主胜",
+      "favorite_prob": 64.49,
+      "jc_odds": [
+        1.29,
+        4.6,
+        6.8
+      ],
+      "pin_odds": [
+        1.498,
+        4.7,
+        6.46
+      ],
+      "goal_line": "-1"
+    },
+    "周六019_特鲁瓦_雷恩": {
+      "match_key": "周六019_特鲁瓦_雷恩",
+      "match_num": "周六019",
+      "league": "法甲",
+      "home": "特鲁瓦",
+      "away": "雷恩",
+      "kickoff_str": "01-03 04:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 57,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 48.22,
+      "jc_odds": [
+        3.33,
+        3.65,
+        1.77
+      ],
+      "pin_odds": [
+        3.6,
+        3.9,
+        2.01
+      ],
+      "goal_line": "+1"
+    },
+    "周六020_洛里昂_欧塞尔": {
+      "match_key": "周六020_洛里昂_欧塞尔",
+      "match_num": "周六020",
+      "league": "法甲",
+      "home": "洛里昂",
+      "away": "欧塞尔",
+      "kickoff_str": "01-03 04:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 39,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 56.3,
+      "jc_odds": [
+        1.59,
+        3.3,
+        4.82
+      ],
+      "pin_odds": [
+        1.719,
+        3.79,
+        5.33
+      ],
+      "goal_line": "-1"
+    },
+    "周六021_摩纳哥_尼斯": {
+      "match_key": "周六021_摩纳哥_尼斯",
+      "match_num": "周六021",
+      "league": "法甲",
+      "home": "摩纳哥",
+      "away": "尼斯",
+      "kickoff_str": "01-03 04:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 46,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 49.15,
+      "jc_odds": [
+        1.72,
+        3.55,
+        3.62
+      ],
+      "pin_odds": [
+        1.971,
+        3.79,
+        3.83
+      ],
+      "goal_line": "-1"
+    },
+    "周六022_里斯本_圣克拉拉": {
+      "match_key": "周六022_里斯本_圣克拉拉",
+      "match_num": "周六022",
+      "league": "葡超",
+      "home": "里斯本",
+      "away": "圣克拉拉",
+      "kickoff_str": "01-03 04:30",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": true,
+        "final_high_trap": false,
+        "final_chicken_rib": false,
+        "hhad_high_value": {
+          "ts": "2027-01-01T11:20:32+08:00",
+          "side_idx": 2,
+          "side_label": "让负",
+          "goal_line": "-1",
+          "jc_odd": 3.45,
+          "payout": 0.9584
+        }
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "低风险",
+      "risk_score": 34,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 71.14,
+      "jc_odds": [
+        1.19,
+        5.2,
+        9.5
+      ],
+      "pin_odds": [
+        1.333,
+        5.28,
+        8.7
+      ],
+      "goal_line": "-1"
+    },
+    "周日001_墨胜利_珀斯": {
+      "match_key": "周日001_墨胜利_珀斯",
+      "match_num": "周日001",
+      "league": "澳超",
+      "home": "墨胜利",
+      "away": "珀斯",
+      "kickoff_str": "01-03 14:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false,
+        "hhad_high_value": {
+          "ts": "2027-01-01T11:20:32+08:00",
+          "side_idx": 0,
+          "side_label": "让胜",
+          "goal_line": "-1",
+          "jc_odd": 3.05,
+          "payout": 0.976
+        }
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 40,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 54.94,
+      "jc_odds": [
+        1.64,
+        3.55,
+        4.03
+      ],
+      "pin_odds": [
+        1.73,
+        4.01,
+        4.45
+      ],
+      "goal_line": "-1"
+    },
+    "周日002_国际米兰_萨索洛": {
+      "match_key": "周日002_国际米兰_萨索洛",
+      "match_num": "周日002",
+      "league": "意甲",
+      "home": "国际米兰",
+      "away": "萨索洛",
+      "kickoff_str": "01-03 19:30",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": true,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "低风险",
+      "risk_score": 27,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 78.41,
+      "jc_odds": null,
+      "pin_odds": [
+        1.226,
+        7.65,
+        10.65
+      ],
+      "goal_line": "-2"
+    },
+    "周日003_比利亚雷_塞维利亚": {
+      "match_key": "周日003_比利亚雷_塞维利亚",
+      "match_num": "周日003",
+      "league": "西甲",
+      "home": "比利亚雷",
+      "away": "塞维利亚",
+      "kickoff_str": "01-03 21:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 44,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 50.75,
+      "jc_odds": [
+        1.75,
+        3.55,
+        3.5
+      ],
+      "pin_odds": [
+        1.909,
+        3.98,
+        3.89
+      ],
+      "goal_line": "-1"
+    },
+    "周日005_乌迪内斯_亚特兰大": {
+      "match_key": "周日005_乌迪内斯_亚特兰大",
+      "match_num": "周日005",
+      "league": "意甲",
+      "home": "乌迪内斯",
+      "away": "亚特兰大",
+      "kickoff_str": "01-03 22:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 49,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 46.42,
+      "jc_odds": [
+        3.1,
+        3.55,
+        1.87
+      ],
+      "pin_odds": [
+        3.52,
+        3.73,
+        2.09
+      ],
+      "goal_line": "+1"
+    },
+    "周日006_科莫_莱切": {
+      "match_key": "周日006_科莫_莱切",
+      "match_num": "周日006",
+      "league": "意甲",
+      "home": "科莫",
+      "away": "莱切",
+      "kickoff_str": "01-03 22:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": true,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "低风险",
+      "risk_score": 19,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 76.42,
+      "jc_odds": [
+        1.13,
+        6.4,
+        10.2
+      ],
+      "pin_odds": [
+        1.257,
+        6.62,
+        10.59
+      ],
+      "goal_line": "-2"
+    },
+    "周日007_勒芒_里昂": {
+      "match_key": "周日007_勒芒_里昂",
+      "match_num": "周日007",
+      "league": "法甲",
+      "home": "勒芒",
+      "away": "里昂",
+      "kickoff_str": "01-03 22:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": true,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "高风险",
+      "risk_score": 67,
+      "market_tag": "高危诱盘",
+      "favorite": "客胜",
+      "favorite_prob": 48.03,
+      "jc_odds": [
+        3.85,
+        3.35,
+        1.72
+      ],
+      "pin_odds": [
+        3.82,
+        3.65,
+        2.02
+      ],
+      "goal_line": "+1"
+    },
+    "周日008_摩雷伦斯_维塞乌": {
+      "match_key": "周日008_摩雷伦斯_维塞乌",
+      "match_num": "周日008",
+      "league": "葡超",
+      "home": "摩雷伦斯",
+      "away": "维塞乌",
+      "kickoff_str": "01-03 23:30",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 58,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 36.51,
+      "jc_odds": [
+        2.3,
+        3.0,
+        2.7
+      ],
+      "pin_odds": [
+        2.62,
+        3.29,
+        2.78
+      ],
+      "goal_line": "-1"
+    },
+    "周日009_巴黎FC_勒阿弗尔": {
+      "match_key": "周日009_巴黎FC_勒阿弗尔",
+      "match_num": "周日009",
+      "league": "法甲",
+      "home": "巴黎FC",
+      "away": "勒阿弗尔",
+      "kickoff_str": "01-04 00:15",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": true,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "低风险",
+      "risk_score": 23,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 71.88,
+      "jc_odds": [
+        1.2,
+        5.3,
+        8.5
+      ],
+      "pin_odds": [
+        1.344,
+        5.57,
+        8.96
+      ],
+      "goal_line": "-1"
+    },
+    "周日010_里尔_斯特拉斯": {
+      "match_key": "周日010_里尔_斯特拉斯",
+      "match_num": "周日010",
+      "league": "法甲",
+      "home": "里尔",
+      "away": "斯特拉斯",
+      "kickoff_str": "01-04 00:15",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": true,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 55,
+      "market_tag": "高危诱盘",
+      "favorite": "主胜",
+      "favorite_prob": 49.82,
+      "jc_odds": [
+        1.67,
+        3.4,
+        4.05
+      ],
+      "pin_odds": [
+        1.943,
+        3.66,
+        4.08
+      ],
+      "goal_line": "-1"
+    },
+    "周日012_帕尔马_那不勒斯": {
+      "match_key": "周日012_帕尔马_那不勒斯",
+      "match_num": "周日012",
+      "league": "意甲",
+      "home": "帕尔马",
+      "away": "那不勒斯",
+      "kickoff_str": "01-04 01:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": true,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "低风险",
+      "risk_score": 27,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 67.54,
+      "jc_odds": [
+        6.6,
+        4.25,
+        1.33
+      ],
+      "pin_odds": [
+        7.47,
+        4.95,
+        1.431
+      ],
+      "goal_line": "+1"
+    },
+    "周日013_桑坦德_毕尔巴鄂": {
+      "match_key": "周日013_桑坦德_毕尔巴鄂",
+      "match_num": "周日013",
+      "league": "西甲",
+      "home": "桑坦德",
+      "away": "毕尔巴鄂",
+      "kickoff_str": "01-04 01:30",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 39,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 56.22,
+      "jc_odds": [
+        4.2,
+        4.05,
+        1.53
+      ],
+      "pin_odds": [
+        4.27,
+        4.57,
+        1.719
+      ],
+      "goal_line": "+1"
+    },
+    "周日014_马拉加_埃尔切": {
+      "match_key": "周日014_马拉加_埃尔切",
+      "match_num": "周日014",
+      "league": "西甲",
+      "home": "马拉加",
+      "away": "埃尔切",
+      "kickoff_str": "01-04 01:30",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 57,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 38.37,
+      "jc_odds": [
+        2.25,
+        3.25,
+        2.58
+      ],
+      "pin_odds": [
+        2.53,
+        3.65,
+        2.77
+      ],
+      "goal_line": "-1"
+    },
+    "周日015_博洛尼亚_尤文图斯": {
+      "match_key": "周日015_博洛尼亚_尤文图斯",
+      "match_num": "周日015",
+      "league": "意甲",
+      "home": "博洛尼亚",
+      "away": "尤文图斯",
+      "kickoff_str": "01-04 03:45",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 57,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 48.19,
+      "jc_odds": [
+        3.5,
+        3.2,
+        1.85
+      ],
+      "pin_odds": [
+        4.08,
+        3.45,
+        2.01
+      ],
+      "goal_line": "+1"
+    },
+    "周日016_朗斯_巴黎圣曼": {
+      "match_key": "周日016_朗斯_巴黎圣曼",
+      "match_num": "周日016",
+      "league": "法甲",
+      "home": "朗斯",
+      "away": "巴黎圣曼",
+      "kickoff_str": "01-04 03:45",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 35,
+      "market_tag": "",
+      "favorite": "客胜",
+      "favorite_prob": 60.1,
+      "jc_odds": [
+        5.05,
+        4.4,
+        1.4
+      ],
+      "pin_odds": [
+        5.02,
+        4.69,
+        1.61
+      ],
+      "goal_line": "+1"
+    },
+    "周日017_塞尔塔_拉科": {
+      "match_key": "周日017_塞尔塔_拉科",
+      "match_num": "周日017",
+      "league": "西甲",
+      "home": "塞尔塔",
+      "away": "拉科",
+      "kickoff_str": "01-04 04:00",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": false,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "中风险",
+      "risk_score": 46,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 49.44,
+      "jc_odds": [
+        1.72,
+        3.28,
+        3.95
+      ],
+      "pin_odds": [
+        1.962,
+        3.59,
+        4.12
+      ],
+      "goal_line": "-1"
+    },
+    "周日018_吉马良斯_里奥阿维": {
+      "match_key": "周日018_吉马良斯_里奥阿维",
+      "match_num": "周日018",
+      "league": "葡超",
+      "home": "吉马良斯",
+      "away": "里奥阿维",
+      "kickoff_str": "01-04 04:30",
+      "first_seen": "2027-01-01T11:20:32+08:00",
+      "signals": {
+        "final_low_risk": true,
+        "final_high_trap": false,
+        "final_chicken_rib": false
+      },
+      "settled": false,
+      "updated_at": "2027-01-01T11:20:32+08:00",
+      "matched_pinnacle": true,
+      "risk_level": "低风险",
+      "risk_score": 34,
+      "market_tag": "",
+      "favorite": "主胜",
+      "favorite_prob": 60.68,
+      "jc_odds": [
+        1.45,
+        3.9,
+        5.2
+      ],
+      "pin_odds": [
+        1.565,
+        4.24,
+        5.61
+      ],
+      "goal_line": "-1"
     }
   },
   "bootstrapped": true
