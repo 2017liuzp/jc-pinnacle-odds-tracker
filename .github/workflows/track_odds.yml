@@ -15,6 +15,10 @@ on:
         description: "是否发送邮件报告（需配置 QQ_EMAIL 与 QQ_AUTH_CODE）"
         required: false
         default: "true"
+      chained:
+        description: "接力触发。12 分钟内已采集过则不再发一封重复邮件"
+        required: false
+        default: "false"
 
 concurrency:
   group: jc-pinnacle-odds-tracker
@@ -22,6 +26,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   track-odds:
@@ -45,6 +50,7 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           INCLUDE_ENDED: ${{ inputs.include_ended || 'false' }}
           SEND_EMAIL: ${{ inputs.send_email || 'true' }}
+          CHAINED: ${{ github.event_name == 'schedule' && 'true' || inputs.chained || 'false' }}
           EMAIL_ON_CHANGE_ONLY: ${{ vars.EMAIL_ON_CHANGE_ONLY || 'false' }}
           AI_ATTR_MAX_MATCHES: ${{ vars.AI_ATTR_MAX_MATCHES || '4' }}
           AI_PRIMARY: ${{ vars.AI_PRIMARY || 'GEMINI' }}
@@ -73,3 +79,9 @@ jobs:
           git diff --staged --quiet || git commit -m "chore: update Pinnacle vs Jingcai odds & risk analysis"
           git pull --rebase --autostash origin main
           git push origin main
+
+      - name: Queue the next collection
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run relay.yml --ref main

@@ -1,0 +1,60 @@
+name: 采集接力
+
+# GitHub 的 schedule 会丢班。真正的钟是这条接力：
+# 采集结束后由它等到下一班（北京时间每小时 08、38 分，08:08–00:38），再触发采集。
+# 跨过夜间空白时最多睡 5.5 小时，然后重新排自己，避免单次任务超过 6 小时上限。
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: jc-odds-relay
+  cancel-in-progress: true
+
+permissions:
+  actions: write
+
+jobs:
+  wait-and-dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Wait for the next collection slot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - << 'PY'
+          import time
+          from datetime import datetime, timedelta, timezone
+          import subprocess
+
+          MIN_GAP = 12 * 60
+          MAX_SLEEP = int(5.5 * 3600)
+
+          def next_slot(now):
+              earliest = now + timedelta(seconds=MIN_GAP)
+              t = earliest.replace(second=0, microsecond=0)
+              if t < earliest:
+                  t += timedelta(minutes=1)
+              for _ in range(48 * 60):
+                  if t.minute in (8, 38) and 0 <= t.hour <= 16:
+                      return t
+                  t += timedelta(minutes=1)
+              raise SystemExit("找不到下一班")
+
+          now = datetime.now(timezone.utc)
+          slot = next_slot(now)
+          delay = int((slot - now).total_seconds())
+          print(f"现在 {now:%Y-%m-%d %H:%M} UTC，下一班 {slot:%Y-%m-%d %H:%M} UTC，间隔 {delay} 秒")
+          if delay > MAX_SLEEP:
+              print(f"间隔超过 {MAX_SLEEP} 秒，先睡到上限再重新接力")
+              time.sleep(MAX_SLEEP)
+              subprocess.check_call(["gh", "workflow", "run", "relay.yml", "--ref", "main"])
+          else:
+              time.sleep(delay)
+              subprocess.check_call([
+                  "gh", "workflow", "run", "track_odds.yml", "--ref", "main",
+                  "-f", "chained=true",
+                  "-f", "send_email=true",
+                  "-f", "include_ended=false",
+              ])
+          PY

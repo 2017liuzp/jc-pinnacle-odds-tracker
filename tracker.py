@@ -176,11 +176,12 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
         send_flag = send_email
     change_only = os.getenv("EMAIL_ON_CHANGE_ONLY", "").strip().lower() in ("1", "true", "yes")
     is_schedule = os.getenv("GITHUB_EVENT_NAME", "").strip() == "schedule"
+    chained = os.getenv("CHAINED", "").strip().lower() in ("1", "true", "yes")
     recent_sent = False
-    if is_schedule and prev_updated_raw:
+    if (is_schedule or chained) and prev_updated_raw:
         try:
             age_sec = now_bj.timestamp() - datetime.fromisoformat(prev_updated_raw).timestamp()
-            if 0 <= age_sec < 18 * 60:
+            if 0 <= age_sec < 12 * 60:
                 recent_sent = True
         except Exception:
             pass
@@ -188,7 +189,7 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
     email_status = "未触发邮件发送"
     if send_flag:
         if recent_sent:
-            email_status = "18分钟内已有准点任务采集推送，跳过 schedule 重复发信"
+            email_status = "12分钟内已采集过，跳过重复发信"
         elif change_only and changed_count == 0:
             email_status = "水位无变化且开启 EMAIL_ON_CHANGE_ONLY，跳过发信"
         else:
