@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T09:34:43+08:00",
+  "updated_at": "2027-01-01T10:30:50+08:00",
   "match_count": 9,
   "pinnacle_matched": 9,
   "ai_stats": {
@@ -87,25 +87,25 @@
         ],
         "jc_payout": 0.8778,
         "pin_odds": [
-          1.654,
-          4.65,
+          1.658,
+          4.64,
           4.66
         ],
         "pin_fair_probs": [
-          0.5846,
-          0.2079,
-          0.2075
+          0.5837,
+          0.2086,
+          0.2077
         ],
-        "pin_payout": 0.9669,
+        "pin_payout": 0.9678,
         "jc_ev": [
-          -0.1406,
-          -0.1123,
-          -0.0766
+          -0.142,
+          -0.1093,
+          -0.0757
         ],
         "jc_item_payouts": [
-          0.8594,
-          0.8877,
-          0.9234
+          0.858,
+          0.8907,
+          0.9243
         ],
         "jc_delta_init": [
           0.0,
@@ -118,22 +118,22 @@
           0.0
         ],
         "pin_delta_init": [
-          0.066,
-          0.0,
+          0.07,
+          -0.01,
           -0.14
         ],
         "pin_delta_prev": [
-          -0.008,
-          0.02,
-          0.04
+          0.004,
+          -0.01,
+          0.0
         ],
         "pin_prob_delta_pct": [
-          -1.34,
-          0.37,
-          0.97
+          -1.43,
+          0.44,
+          0.99
         ],
         "signals": [
-          "竞彩客胜性价比保留较高(返还92.3%)"
+          "竞彩客胜性价比保留较高(返还92.4%)"
         ]
       },
       "handicap": {
@@ -585,22 +585,22 @@
         "risk_level": "高风险",
         "market_tag": "",
         "favorite": "主胜",
-        "favorite_prob": 58.46,
-        "upset_risk_prob": 41.54,
-        "draw_prob": 20.79,
+        "favorite_prob": 58.37,
+        "upset_risk_prob": 41.63,
+        "draw_prob": 20.86,
         "factors": [
-          "平博中浅盘热门主胜@1.654(真实胜率58.5%，客观冷门率41.5%)",
-          "平博热门主胜较初盘明显升水(+0.066)，外盘资金不支持",
+          "平博中浅盘热门主胜@1.658(真实胜率58.4%，客观冷门率41.6%)",
+          "平博热门主胜较初盘明显升水(+0.070)，外盘资金不支持",
           "平博亚盘主线(-1)热门方高水(2.070)，穿盘阻力大",
           "竞彩让平被严重压水(返还79.6%)，属低性价比抽水项",
           "竞彩比分 3:2、2:1、2:2 返还低于78%，慎追热门单比分"
         ]
       },
       "ai_attribution": {
-        "summary": "基本面：据新闻标题，麦克阿瑟FC近期“depleted”（人员不足），虽有关键中场回归，但阵容仍受损；西悉尼无重大伤停。异动有基本面支撑。平博让1球上盘高水（2.070），属浅盘高水，竞彩让球负2.27高于平博下盘1.847，价差偏向下盘，但平博1X2客胜降赔，提示西悉尼过热，建议防冷。",
+        "summary": "根据资讯，西悉尼关键中场回归且麦克阿瑟FC阵容受损，基本面支撑主胜。但平博1X2主胜升水（1.588→1.658），客胜降水，与基本面背离；竞彩主胜1.47远低于平博1.658，买竞彩热门负EV，不宜盲目反买下盘。平博让一球高水（2.070）且主胜升水，结合异动，需防平/冷门。",
         "source": "MINIMAX(MiniMax-M2.5+GoogleNews联网)",
         "reasons": [
-          "平博1X2急剧变盘(赔率变动0.140/概率变动1.3%)",
+          "平博1X2急剧变盘(赔率变动0.140/概率变动1.4%)",
           "高风险场次(62分)"
         ],
         "cached": false
@@ -665,9 +665,9 @@
           0.06
         ],
         "pin_delta_prev": [
-          0.06,
-          -0.03,
-          0.02
+          0.0,
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": [
           -0.5,
@@ -1151,7 +1151,7 @@
         ]
       },
       "ai_attribution": {
-        "summary": "无实质基本面支撑，新闻标题仅涉及阵容预测，未披露伤停或轮换信息。平博1X2客胜升水至2.13（概率45.6%），而竞彩客胜低至1.94（概率51.6%），价差显示竞彩热门负EV，不宜盲目追买；平博亚盘主受让0.25球水位2.070为浅盘高水，结合变盘趋势需防冷门，建议关注平局或主胜。",
+        "summary": "1) 基本面：资讯仅提供比赛前瞻和预测，未披露具体伤停、轮换或战意变化，无实质基本面支撑盘口异动。  \n2) 价差提示：平博亚盘主受让0.25浅盘高水2.070，1X2客胜升水，而竞彩客胜1.94显著低于平博2.13，竞彩热门方概率过高；平博浅盘高水示防冷，建议竞彩客胜谨慎。",
         "source": "MINIMAX(MiniMax-M2.5+GoogleNews联网)",
         "reasons": [
           "平博1X2急剧变盘(赔率变动0.120/概率变动1.1%)",
@@ -1708,7 +1708,7 @@
         ]
       },
       "ai_attribution": {
-        "summary": "基于实时资讯，仅有朴次茅斯边锋伤愈复出的轻微利好，无显著伤停或轮换支撑平博1X2急剧变盘。平博亚盘升盘至-0.75且降水，热主队；竞彩主胜1.6低于平博1.763，压水明显，买竞彩热门负EV，不划算。盘口无防冷迹象，建议观望。",
+        "summary": "基本面缺乏重大伤停支撑，仅客队边锋伤愈复出可能微调战力。平博浅盘高水升盘至-0.75示好主队，但竞彩让-1深盘搭配低主胜赔1.6，价差显示竞彩热门负EV，平博浅盘高水易引上盘资金。结合系统风险中风险，建议防冷，关注小球或平局。",
         "source": "MINIMAX(MiniMax-M2.5+GoogleNews联网)",
         "reasons": [
           "平博1X2急剧变盘(赔率变动0.320/概率变动1.8%)",
@@ -2241,7 +2241,7 @@
         ]
       },
       "ai_attribution": {
-        "summary": "基本面方面，最新资讯仅涉及QPR在12月12日的阵容调整（Ngakia首发），但该信息时效性不足，且无沃特福德伤停或战意报道，故无实质基本面支撑本次异动。盘口方面，平博亚盘从主+0.25退至主+0，浅盘高水（主队水位2.100），属于退盘防冷形态；竞彩客胜2.16低于平博2.44，但仅代表竞彩热门赔率压缩，买入负EV，不宜盲目反买下盘。综上，平博退盘示冷，竞彩价差无正向价值，建议谨慎观望或小防冷门。",
+        "summary": "基本面方面，检索资讯仅提及QPR赛季中期有人员调整（Ngakia首发），但无最新伤停、轮换或战意消息，基本面无实质支撑本次盘口异动。盘口层面，平博亚盘从主让0.25退至让0球且高水2.10，浅盘高水示弱；竞彩客胜2.16低于平博2.44，但竞彩让(+1)仅1.52低水，买入热门负EV，不宜盲目反买下盘。综合来看，平博退盘高水暗示主队难胜，需重点防平。",
         "source": "MINIMAX(MiniMax-M2.5+GoogleNews联网)",
         "reasons": [
           "平博亚盘主线变盘(+0.25->+0)",
@@ -2274,24 +2274,24 @@
         "jc_payout": 0.8777,
         "pin_odds": [
           2.25,
-          3.39,
-          3.36
+          3.36,
+          3.4
         ],
         "pin_fair_probs": [
-          0.4286,
-          0.2844,
-          0.287
+          0.4289,
+          0.2872,
+          0.2838
         ],
-        "pin_payout": 0.9643,
+        "pin_payout": 0.9651,
         "jc_ev": [
-          -0.1599,
-          -0.1468,
-          -0.0299
+          -0.1594,
+          -0.1384,
+          -0.0408
         ],
         "jc_item_payouts": [
-          0.8401,
-          0.8532,
-          0.9701
+          0.8406,
+          0.8616,
+          0.9592
         ],
         "jc_delta_init": [
           0.0,
@@ -2306,12 +2306,12 @@
         "pin_delta_init": null,
         "pin_delta_prev": [
           0.0,
-          0.0,
-          0.0
+          -0.03,
+          0.04
         ],
         "pin_prob_delta_pct": null,
         "signals": [
-          "竞彩客胜性价比保留较高(返还97.0%)"
+          "竞彩客胜性价比保留较高(返还95.9%)"
         ]
       },
       "handicap": {
@@ -2336,122 +2336,122 @@
         "ah_movement": null,
         "intraday_note": "",
         "equiv_fair_probs": [
-          0.2134,
-          0.2289,
-          0.5577
+          0.2128,
+          0.2303,
+          0.5569
         ],
         "equiv_source": "平博3-Way Handicap(-1)",
         "jc_hhad_ev": [
-          -0.1251,
-          -0.1874,
-          -0.0909
+          -0.1275,
+          -0.1824,
+          -0.0923
         ],
         "jc_hhad_item_payouts": [
-          0.8749,
-          0.8126,
-          0.9091
+          0.8725,
+          0.8176,
+          0.9077
         ],
         "signals": [
-          "竞彩让平过度压水(单项返还81.3%)"
+          "竞彩让平过度压水(单项返还81.8%)"
         ]
       },
       "totals": {
         "pin_main_ou": {
           "line": 2.25,
-          "over": 1.893,
-          "under": 1.98,
+          "over": 1.926,
+          "under": 1.943,
           "is_alt": false
         },
         "pin_ou25": {
           "line": 2.5,
-          "over": 2.16,
-          "under": 1.735,
+          "over": 2.2,
+          "under": 1.714,
           "is_alt": true
         },
         "pin_ou_lines": [
           {
             "line": 1.5,
-            "over": 1.366,
-            "under": 3.19,
-            "over_prob": 70.0
+            "over": 1.377,
+            "under": 3.13,
+            "over_prob": 69.5
           },
           {
             "line": 2.0,
-            "over": 1.606,
-            "under": 2.41,
-            "over_prob": 60.0
+            "over": 1.629,
+            "under": 2.36,
+            "over_prob": 59.2
           },
           {
             "line": 2.25,
-            "over": 1.893,
-            "under": 1.98,
-            "over_prob": 51.1
+            "over": 1.926,
+            "under": 1.943,
+            "over_prob": 50.2
           },
           {
             "line": 2.5,
-            "over": 2.16,
-            "under": 1.735,
-            "over_prob": 44.5
+            "over": 2.2,
+            "under": 1.714,
+            "over_prob": 43.8
           },
           {
             "line": 2.75,
-            "over": 2.51,
-            "under": 1.556,
-            "over_prob": 38.3
+            "over": 2.56,
+            "under": 1.538,
+            "over_prob": 37.5
           },
           {
             "line": 3.5,
-            "over": 3.91,
-            "under": 1.266,
-            "over_prob": 24.5
+            "over": 3.99,
+            "under": 1.258,
+            "over_prob": 24.0
           }
         ],
-        "pin_over25_prob": 0.4454,
+        "pin_over25_prob": 0.4379,
         "pin_ou25_delta": null,
         "pin_exact_goals": [
           {
             "label": "0",
-            "odd": 9.59,
-            "fair_prob": 9.5
+            "odd": 9.34,
+            "fair_prob": 9.7
           },
           {
             "label": "1",
-            "odd": 4.62,
-            "fair_prob": 19.6
+            "odd": 4.56,
+            "fair_prob": 19.9
           },
           {
             "label": "2",
-            "odd": 3.56,
-            "fair_prob": 25.5
+            "odd": 3.54,
+            "fair_prob": 25.6
           },
           {
             "label": "3",
-            "odd": 4.44,
-            "fair_prob": 20.4
+            "odd": 4.48,
+            "fair_prob": 20.3
           },
           {
             "label": "4",
-            "odd": 6.83,
-            "fair_prob": 13.3
+            "odd": 6.93,
+            "fair_prob": 13.1
           },
           {
             "label": "5",
-            "odd": 12.94,
-            "fair_prob": 7.0
+            "odd": 13.24,
+            "fair_prob": 6.9
           },
           {
             "label": "6+",
-            "odd": 19.51,
-            "fair_prob": 4.7
+            "odd": 20.2,
+            "fair_prob": 4.5
           }
         ],
-        "pin_exact_goals_payout": 0.9076,
+        "pin_exact_goals_payout": 0.9079,
         "jc_ttg_payout": 0.7973,
         "jc_over25_prob": 0.473,
         "jc_2_3_prob": 0.4727,
         "jc_implied_mean_goals": 2.593,
         "jc_6plus_odd": 13.2,
-        "jc_6plus_payout": 0.6141,
+        "jc_6plus_payout": 0.5933,
         "jc_ttg_deltas": {},
         "ttg_buckets": [
           {
@@ -2459,9 +2459,9 @@
             "jc_odd": 9.0,
             "jc_prob": 8.9,
             "jc_delta": 0.0,
-            "pin_odd": 9.59,
-            "pin_fair_prob": 9.5,
-            "jc_item_payout": 0.8518,
+            "pin_odd": 9.34,
+            "pin_fair_prob": 9.7,
+            "jc_item_payout": 0.8749,
             "is_top2": false
           },
           {
@@ -2469,9 +2469,9 @@
             "jc_odd": 4.4,
             "jc_prob": 18.1,
             "jc_delta": 0.0,
-            "pin_odd": 4.62,
-            "pin_fair_prob": 19.6,
-            "jc_item_payout": 0.8644,
+            "pin_odd": 4.56,
+            "pin_fair_prob": 19.9,
+            "jc_item_payout": 0.8761,
             "is_top2": false
           },
           {
@@ -2479,9 +2479,9 @@
             "jc_odd": 3.1,
             "jc_prob": 25.7,
             "jc_delta": 0.0,
-            "pin_odd": 3.56,
-            "pin_fair_prob": 25.5,
-            "jc_item_payout": 0.7903,
+            "pin_odd": 3.54,
+            "pin_fair_prob": 25.6,
+            "jc_item_payout": 0.7951,
             "is_top2": true
           },
           {
@@ -2489,9 +2489,9 @@
             "jc_odd": 3.7,
             "jc_prob": 21.5,
             "jc_delta": 0.0,
-            "pin_odd": 4.44,
-            "pin_fair_prob": 20.4,
-            "jc_item_payout": 0.7564,
+            "pin_odd": 4.48,
+            "pin_fair_prob": 20.3,
+            "jc_item_payout": 0.7498,
             "is_top2": true
           },
           {
@@ -2499,9 +2499,9 @@
             "jc_odd": 6.1,
             "jc_prob": 13.1,
             "jc_delta": 0.0,
-            "pin_odd": 6.83,
-            "pin_fair_prob": 13.3,
-            "jc_item_payout": 0.8106,
+            "pin_odd": 6.93,
+            "pin_fair_prob": 13.1,
+            "jc_item_payout": 0.7992,
             "is_top2": false
           },
           {
@@ -2509,9 +2509,9 @@
             "jc_odd": 12.0,
             "jc_prob": 6.6,
             "jc_delta": 0.0,
-            "pin_odd": 12.94,
-            "pin_fair_prob": 7.0,
-            "jc_item_payout": 0.8417,
+            "pin_odd": 13.24,
+            "pin_fair_prob": 6.9,
+            "jc_item_payout": 0.823,
             "is_top2": false
           },
           {
@@ -2541,9 +2541,9 @@
             "jc_odd": 3.1,
             "jc_prob": 25.7,
             "jc_delta": 0.0,
-            "pin_odd": 3.56,
-            "pin_fair_prob": 25.5,
-            "jc_item_payout": 0.7903,
+            "pin_odd": 3.54,
+            "pin_fair_prob": 25.6,
+            "jc_item_payout": 0.7951,
             "is_top2": true
           },
           {
@@ -2551,9 +2551,9 @@
             "jc_odd": 3.7,
             "jc_prob": 21.5,
             "jc_delta": 0.0,
-            "pin_odd": 4.44,
-            "pin_fair_prob": 20.4,
-            "jc_item_payout": 0.7564,
+            "pin_odd": 4.48,
+            "pin_fair_prob": 20.3,
+            "jc_item_payout": 0.7498,
             "is_top2": true
           }
         ],
@@ -2565,9 +2565,9 @@
             "jc_odd": 3.7,
             "jc_prob": 21.5,
             "jc_delta": 0.0,
-            "pin_odd": 4.44,
-            "pin_fair_prob": 20.4,
-            "jc_item_payout": 0.7564,
+            "pin_odd": 4.48,
+            "pin_fair_prob": 20.3,
+            "jc_item_payout": 0.7498,
             "is_top2": true
           }
         ],
@@ -2578,88 +2578,88 @@
         ]
       },
       "correct_score": {
-        "pin_cs_payout": 0.817,
+        "pin_cs_payout": 0.8302,
         "jc_crs_payout": 0.6855,
-        "pin_score_count": 22,
+        "pin_score_count": 20,
         "jc_score_count": 31,
         "top_scores": [
           {
             "score": "1:1",
-            "pin_odd": 6.6,
-            "pin_fair_prob": 12.38,
+            "pin_odd": 6.56,
+            "pin_fair_prob": 12.65,
             "jc_odd": 5.25,
-            "jc_item_payout": 0.6498,
-            "jc_ev": -0.3502,
+            "jc_item_payout": 0.6644,
+            "jc_ev": -0.3356,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "1:0",
-            "pin_odd": 7.95,
-            "pin_fair_prob": 10.28,
+            "pin_odd": 7.81,
+            "pin_fair_prob": 10.63,
             "jc_odd": 5.85,
-            "jc_item_payout": 0.6011,
-            "jc_ev": -0.3989,
-            "jc_delta": 0.0,
-            "pin_delta": null
-          },
-          {
-            "score": "0:1",
-            "pin_odd": 9.51,
-            "pin_fair_prob": 8.59,
-            "jc_odd": 8.25,
-            "jc_item_payout": 0.7087,
-            "jc_ev": -0.2913,
+            "jc_item_payout": 0.6219,
+            "jc_ev": -0.3781,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "0:0",
-            "pin_odd": 9.59,
-            "pin_fair_prob": 8.52,
+            "pin_odd": 9.34,
+            "pin_fair_prob": 8.89,
             "jc_odd": 9.0,
-            "jc_item_payout": 0.7667,
-            "jc_ev": -0.2333,
+            "jc_item_payout": 0.8,
+            "jc_ev": -0.2,
+            "jc_delta": 0.0,
+            "pin_delta": null
+          },
+          {
+            "score": "0:1",
+            "pin_odd": 9.43,
+            "pin_fair_prob": 8.8,
+            "jc_odd": 8.25,
+            "jc_item_payout": 0.7263,
+            "jc_ev": -0.2737,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "2:1",
-            "pin_odd": 10.14,
-            "pin_fair_prob": 8.06,
+            "pin_odd": 10.19,
+            "pin_fair_prob": 8.15,
             "jc_odd": 7.0,
-            "jc_item_payout": 0.564,
-            "jc_ev": -0.436,
+            "jc_item_payout": 0.5703,
+            "jc_ev": -0.4297,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "2:0",
-            "pin_odd": 10.37,
-            "pin_fair_prob": 7.88,
+            "pin_odd": 10.28,
+            "pin_fair_prob": 8.08,
             "jc_odd": 8.0,
-            "jc_item_payout": 0.6302,
-            "jc_ev": -0.3698,
+            "jc_item_payout": 0.6461,
+            "jc_ev": -0.3539,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "1:2",
-            "pin_odd": 11.87,
-            "pin_fair_prob": 6.88,
+            "pin_odd": 12.03,
+            "pin_fair_prob": 6.9,
             "jc_odd": 10.0,
-            "jc_item_payout": 0.6883,
-            "jc_ev": -0.3117,
+            "jc_item_payout": 0.6901,
+            "jc_ev": -0.3099,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "2:2",
-            "pin_odd": 16.13,
-            "pin_fair_prob": 5.07,
+            "pin_odd": 16.34,
+            "pin_fair_prob": 5.08,
             "jc_odd": 13.0,
-            "jc_item_payout": 0.6584,
-            "jc_ev": -0.3416,
+            "jc_item_payout": 0.6605,
+            "jc_ev": -0.3395,
             "jc_delta": 0.0,
             "pin_delta": null
           }
@@ -2667,31 +2667,31 @@
         "best_value_scores": [
           {
             "score": "2:3",
-            "pin_odd": 36.86,
-            "pin_fair_prob": 2.22,
+            "pin_odd": 37.85,
+            "pin_fair_prob": 2.19,
             "jc_odd": 50.0,
-            "jc_item_payout": 1.108,
-            "jc_ev": 0.108,
+            "jc_item_payout": 1.0965,
+            "jc_ev": 0.0965,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "0:3",
-            "pin_odd": 38.19,
+            "pin_odd": 38.8,
             "pin_fair_prob": 2.14,
             "jc_odd": 50.0,
-            "jc_item_payout": 1.0695,
-            "jc_ev": 0.0695,
+            "jc_item_payout": 1.07,
+            "jc_ev": 0.07,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "4:1",
-            "pin_odd": 41.88,
+            "pin_odd": 42.49,
             "pin_fair_prob": 1.95,
             "jc_odd": 50.0,
-            "jc_item_payout": 0.9755,
-            "jc_ev": -0.0245,
+            "jc_item_payout": 0.977,
+            "jc_ev": -0.023,
             "jc_delta": 0.0,
             "pin_delta": null
           }
@@ -2699,31 +2699,31 @@
         "heavily_suppressed_scores": [
           {
             "score": "2:1",
-            "pin_odd": 10.14,
-            "pin_fair_prob": 8.06,
+            "pin_odd": 10.19,
+            "pin_fair_prob": 8.15,
             "jc_odd": 7.0,
-            "jc_item_payout": 0.564,
-            "jc_ev": -0.436,
+            "jc_item_payout": 0.5703,
+            "jc_ev": -0.4297,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "1:0",
-            "pin_odd": 7.95,
-            "pin_fair_prob": 10.28,
+            "pin_odd": 7.81,
+            "pin_fair_prob": 10.63,
             "jc_odd": 5.85,
-            "jc_item_payout": 0.6011,
-            "jc_ev": -0.3989,
+            "jc_item_payout": 0.6219,
+            "jc_ev": -0.3781,
             "jc_delta": 0.0,
             "pin_delta": null
           },
           {
             "score": "2:0",
-            "pin_odd": 10.37,
-            "pin_fair_prob": 7.88,
+            "pin_odd": 10.28,
+            "pin_fair_prob": 8.08,
             "jc_odd": 8.0,
-            "jc_item_payout": 0.6302,
-            "jc_ev": -0.3698,
+            "jc_item_payout": 0.6461,
+            "jc_ev": -0.3539,
             "jc_delta": 0.0,
             "pin_delta": null
           }
@@ -2734,9 +2734,9 @@
         "risk_level": "中风险",
         "market_tag": "",
         "favorite": "主胜",
-        "favorite_prob": 42.86,
-        "upset_risk_prob": 57.14,
-        "draw_prob": 28.44,
+        "favorite_prob": 42.89,
+        "upset_risk_prob": 57.11,
+        "draw_prob": 28.72,
         "factors": [
           "平博均势无强胆(主胜@2.250胜率仅42.9%，非热门率57.1%)",
           "竞彩比分 2:1、1:0、2:0 返还低于78%，慎追热门单比分"
@@ -3355,9 +3355,9 @@
           0.03
         ],
         "pin_delta_prev": [
-          0.02,
-          -0.01,
-          -0.02
+          0.0,
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": [
           -0.41,
@@ -4431,9 +4431,9 @@
           0.05
         ],
         "pin_delta_prev": [
-          -0.014,
-          0.03,
-          0.06
+          0.0,
+          0.0,
+          0.0
         ],
         "pin_prob_delta_pct": [
           0.46,
