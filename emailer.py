@@ -258,6 +258,15 @@ def build_email_html(
                 f"{html.escape(ai_attr['summary'])}</div>"
             )
 
+        okooo = a.get("okooo") or {}
+        okooo_bits = [x for x in (okooo.get("euro_line"), okooo.get("ah_line"), okooo.get("goals_line")) if x]
+        okooo_html = ""
+        if okooo_bits:
+            okooo_html = (
+                f"<tr><td style='color:#64748b;font-weight:600;padding:4px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>澳客</td>"
+                f"<td style='padding:4px 0;border-top:1px solid #f1f5f9;color:#334155;'>"
+                f"{'<br/>'.join(html.escape(x) for x in okooo_bits)}</td></tr>"
+            )
         pin_o25_txt = f"{tot['pin_over25_prob'] * 100:.1f}%" if tot.get("pin_over25_prob") else "—"
         jc_mean_txt = f"{tot['jc_implied_mean_goals']:.2f}球" if tot.get("jc_implied_mean_goals") else "—"
         jc_o25_txt = f"{tot['jc_over25_prob'] * 100:.1f}%" if tot.get("jc_over25_prob") else "—"
@@ -288,6 +297,7 @@ def build_email_html(
             f"        <span style='color:#475569;'>等价概率 {_fmt_pcts(ah.get('equiv_fair_probs'))} ｜ 竞彩返还 {_fmt_pcts(ah.get('jc_hhad_item_payouts'))}</span>{ah_peak_html}</td></tr>"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:4px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>大小/总进球</td>"
             f"        <td style='padding:4px 0;border-top:1px solid #f1f5f9;'>平博 <b>{html.escape(ou_txt)}</b> (大2.5: {pin_o25_txt}) ｜ 竞彩均值 <b>{jc_mean_txt}</b> (大2.5折算 {jc_o25_txt}){tot_peak_html}{ttg_focus_line}{ttg_table}</td></tr>"
+            f"    {okooo_html}"
             f"    <tr><td style='color:#64748b;font-weight:600;padding:4px 0;vertical-align:top;border-top:1px solid #f1f5f9;'>精确比分</td>"
             f"        <td style='padding:4px 0;border-top:1px solid #f1f5f9;color:#334155;'>{cs_pills_html}{cs_grid_html}</td></tr>"
             f"  </table>"

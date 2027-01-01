@@ -30,6 +30,7 @@ HISTORY_FILE = DATA_DIR / "odds_history.json"
 AI_CACHE_FILE = DATA_DIR / "ai_cache.json"
 LEDGER_FILE = DATA_DIR / "signal_ledger.json"
 LATEST_JSON_FILE = DATA_DIR / "latest_analysis.json"
+OKOOO_FILE = DATA_DIR / "okooo_signals.json"
 REPORT_MD_FILE = BASE_DIR / "reports" / "latest_report.md"
 DOCS_HTML_FILE = BASE_DIR / "docs" / "index.html"
 
@@ -46,6 +47,27 @@ def _load_json(path: Path, default):
 def _save_json(path: Path, payload) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _apply_okooo(analyses: list[dict], now_bj: datetime) -> None:
+    doc = _load_json(OKOOO_FILE, {})
+    matches = doc.get("matches") or {}
+    if not isinstance(matches, dict) or not matches:
+        return
+    try:
+        age = (now_bj - datetime.fromisoformat(str(doc.get("updated_at") or ""))).total_seconds()
+    except Exception:
+        return
+    if age < 0 or age > 6 * 3600:
+        return
+    for analysis in analyses:
+        hit = matches.get(analysis.get("match_key"))
+        if isinstance(hit, dict) and any(hit.get(key) for key in ("euro_line", "ah_line", "goals_line")):
+            analysis["okooo"] = {
+                "euro_line": hit.get("euro_line") or "",
+                "ah_line": hit.get("ah_line") or "",
+                "goals_line": hit.get("goals_line") or "",
+            }
 
 
 def run_once(include_ended: bool = False, send_email: bool | None = None) -> dict:
@@ -121,6 +143,8 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
             "snapshot": cur_rec,
             "analysis": analysis,
         })
+
+    _apply_okooo(analyses, now_bj)
 
     newly_settled = settle_ledger(ledger, now_bj=now_bj)
     ledger_summary = summarize_ledger(ledger)

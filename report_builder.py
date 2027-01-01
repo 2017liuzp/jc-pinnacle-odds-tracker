@@ -110,6 +110,12 @@ def build_markdown_report(
             lines.append(f"   - 平博 Exact Total Goals：`{' | '.join(eg_txts)}`")
         if tot["signals"]:
             lines.append(f"   - 信号：{'；'.join(tot['signals'])}")
+        okooo = a.get("okooo") or {}
+        if any(okooo.get(k) for k in ("euro_line", "ah_line", "goals_line")):
+            lines.append("3b. **澳客结论**（只保留平博、必发、均值和凯利超过 1 的方向）")
+            for key in ("euro_line", "ah_line", "goals_line"):
+                if okooo.get(key):
+                    lines.append(f"   - {okooo[key]}")
 
         lines.append(f"4. **精确比分对比 Top 8 (Correct Score)**")
         if cs["top_scores"]:
