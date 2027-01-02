@@ -70,6 +70,43 @@ def _apply_okooo(analyses: list[dict], now_bj: datetime) -> None:
             }
 
 
+def _resolve_init_rec(series: list[dict]) -> dict | None:
+    """提取真初盘基准：优先取 series[0]，若首轮平博或某子玩法尚未开盘，则回溯取该字段首次出现的记录。"""
+    if not series:
+        return None
+    base_jc = dict(series[0].get("jc") or {})
+    base_pin = dict(series[0].get("pinnacle") or {})
+    for field in ("had", "goal_line", "hhad", "ttg", "crs"):
+        if not base_jc.get(field):
+            for rec in series[1:]:
+                val = (rec.get("jc") or {}).get(field)
+                if val:
+                    base_jc[field] = val
+                    break
+    for field in ("matchup_id", "1x2", "main_ah", "three_way_handicap", "main_ou", "ou_25", "exact_goals", "correct_score"):
+        if not base_pin.get(field):
+            for rec in series[1:]:
+                val = (rec.get("pinnacle") or {}).get(field)
+                if val:
+                    base_pin[field] = val
+                    break
+    return {"ts": series[0].get("ts"), "jc": base_jc, "pinnacle": base_pin}
+
+
+def _trim_history_series(series: list[dict], max_len: int = 72) -> list[dict]:
+    """固定保留第一口真初盘 series[0]（及首口平博初盘）+ 最近变盘节点，总长不超过 max_len。"""
+    if len(series) <= max_len:
+        return series
+    first_pin_idx = next(
+        (i for i, r in enumerate(series) if (r.get("pinnacle") or {}).get("1x2")),
+        None,
+    )
+    tail_start_with_one_pin = len(series) - (max_len - 1)
+    if first_pin_idx is not None and 0 < first_pin_idx < tail_start_with_one_pin:
+        return [series[0], series[first_pin_idx]] + series[-(max_len - 2):]
+    return [series[0]] + series[-(max_len - 1):]
+
+
 def run_once(include_ended: bool = False, send_email: bool | None = None) -> dict:
     now_bj = datetime.now(BJ_TZ)
     run_ts = now_bj.isoformat(timespec="seconds")
@@ -94,7 +131,7 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
         series: list[dict] = history.get(key) or []
         pin = fill_missing_pinnacle_from_history(pin_map.get(key), series)
 
-        init_rec = series[0] if series else None
+        init_rec = _resolve_init_rec(series)
         prev_rec = series[-1] if series else None
 
         cur_rec = {
@@ -130,7 +167,7 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
         if should_append:
             changed_count += 1
             series.append(cur_rec)
-            history[key] = series[-72:]
+            history[key] = _trim_history_series(series, max_len=72)
 
         snap_records.append({
             "ts": run_ts,

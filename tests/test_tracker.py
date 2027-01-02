@@ -7,6 +7,7 @@ import jingcai_client as jc_cli
 import pinnacle_client as pin_cli
 import risk_analyzer as ra
 import team_matcher as tm
+import tracker
 
 
 class TestTracker(unittest.TestCase):
@@ -252,6 +253,41 @@ class TestTracker(unittest.TestCase):
         ok_trap, _, trap_reasons = ai_attr.detect_attribution_triggers(res_trap)
         self.assertTrue(ok_trap)
         self.assertIn("高危诱盘共振", trap_reasons)
+
+    def test_pin_initial_record_across_72_cap_and_delayed_pinnacle_open(self):
+        # 1) 85 次连续变盘 -> 截断为 72 条，[0] 仍为第一口真初盘，[-1] 为第 85 条
+        series = [
+            {
+                "ts": f"2027-01-01T{i:02d}:00:00+08:00",
+                "jc": {"had": [round(1.80 + i * 0.01, 2), 3.40, 4.00]},
+                "pinnacle": {"1x2": [round(1.90 + i * 0.01, 3), 3.50, 4.10]},
+            }
+            for i in range(85)
+        ]
+        trimmed = tracker._trim_history_series(series, max_len=72)
+        self.assertEqual(len(trimmed), 72)
+        self.assertIs(trimmed[0], series[0])
+        self.assertIs(trimmed[-1], series[-1])
+
+        # 2) series[0] 有竞彩初盘但平博未开盘，series[2] 首次开出平博初盘 -> 保留两条并正确解析真初盘
+        delayed = []
+        for i in range(87):
+            has_pin = i >= 2
+            delayed.append({
+                "ts": f"2027-01-01T{i:02d}:00:00+08:00",
+                "jc": {"had": [round(1.70 + i * 0.01, 2), 3.40, 4.20]},
+                "pinnacle": {"1x2": [round(1.85 + (i - 2) * 0.01, 3), 3.55, 4.30]} if has_pin else {"1x2": None},
+            })
+        trimmed_delayed = tracker._trim_history_series(delayed, max_len=72)
+        self.assertEqual(len(trimmed_delayed), 72)
+        self.assertIs(trimmed_delayed[0], delayed[0])
+        self.assertIs(trimmed_delayed[1], delayed[2])
+        self.assertIs(trimmed_delayed[-1], delayed[-1])
+
+        resolved = tracker._resolve_init_rec(trimmed_delayed)
+        self.assertEqual(resolved["jc"]["had"], delayed[0]["jc"]["had"])
+        self.assertEqual(resolved["pinnacle"]["1x2"], delayed[2]["pinnacle"]["1x2"])
+
 
 
 import tempfile
