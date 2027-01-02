@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import gzip
 import html as html_lib
 import json
 import re
@@ -142,22 +143,40 @@ def record_prematch_signals(ledger: dict, analysis: dict, run_ts: str) -> None:
     matches[key] = entry
 
 
+def _iter_snapshot_lines(snap_dir: Path):
+    """按日期升序遍历 snapshots 目录中的 .jsonl / .jsonl.gz（同日并存时优先读取 .jsonl）。"""
+    if not snap_dir.exists():
+        return
+    by_date: dict[str, Path] = {}
+    for fp in sorted(snap_dir.glob("*.jsonl.gz")):
+        by_date[fp.name[:-9]] = fp
+    for fp in sorted(snap_dir.glob("*.jsonl")):
+        by_date[fp.name[:-6]] = fp
+    for _, fp in sorted(by_date.items()):
+        if fp.name.endswith(".gz"):
+            with gzip.open(fp, "rt", encoding="utf-8") as f:
+                for line in f:
+                    yield line
+        else:
+            for line in fp.read_text(encoding="utf-8").splitlines():
+                yield line
+
+
 def bootstrap_ledger_from_snapshots(ledger: dict, snap_dir: Path) -> None:
-    """首次建账时从历史 snapshots/*.jsonl 按时序回放，还原真实的盘中与临场信号。"""
+    """首次建账时从历史 snapshots/*.jsonl(.gz) 按时序回放，还原真实的盘中与临场信号。"""
     if ledger.get("bootstrapped") or not snap_dir.exists():
         return
     by_match: dict[str, list[dict]] = {}
-    for fp in sorted(snap_dir.glob("*.jsonl")):
-        for line in fp.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            try:
-                row = json.loads(line)
-            except Exception:
-                continue
-            mk = row.get("match_key")
-            if mk and isinstance(row.get("snapshot"), dict):
-                by_match.setdefault(mk, []).append(row)
+    for line in _iter_snapshot_lines(snap_dir):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except Exception:
+            continue
+        mk = row.get("match_key")
+        if mk and isinstance(row.get("snapshot"), dict):
+            by_match.setdefault(mk, []).append(row)
 
     for mk, rows in by_match.items():
         series: list[dict] = []

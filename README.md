@@ -26,7 +26,10 @@
 - `QQ_EMAIL`：发件 QQ 邮箱
 - `QQ_AUTH_CODE`：QQ 邮箱 POP3/SMTP 授权码
 - `TO_EMAIL`：收件邮箱（可选，不填默认发给自己）
-- `DASHSCOPE_API_KEY`（可选）：阿里云百炼密钥，仅在触发平博急剧变盘/高风险场次时联网查询首发与伤停（默认每轮最多 2 场，90 分钟冷却复用缓存）
+- `GEMINI_API_KEY`（可选）：Google AI Studio 密钥，优先使用 Gemini Pro 联网归因（默认无实质变盘不重刷）
+- `DASHSCOPE_API_KEY`（可选）：阿里云百炼密钥，作为备用联网归因通道
+- `GOOGLE_SHEETS_CREDENTIALS`（可选）：Google Service Account JSON（原文或 Base64，可复用 `jc-polymarket-monitor` 同一服务账号）
+- `GOOGLE_SHEET_ID`（可选）：新建的 Google 表格 ID 或完整 URL（需将该表格共享给服务账号 `client_email` 编辑权限；启用后自动维护 `📊 赛事初终盘与结算台账` 与按月分表 `📈 YYYY-MM变盘流水`）
 
 如需仅在赔率发生变化时才发邮件，可在 `Variables` 中新增 `EMAIL_ON_CHANGE_ONLY=true`。
 

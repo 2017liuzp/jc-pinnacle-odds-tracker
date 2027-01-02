@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -11,6 +12,7 @@ from pathlib import Path
 
 from ai_attribution import enrich_analyses_with_ai
 from emailer import send_email_report
+from gsheets_sync import sync_to_google_sheets
 from jingcai_client import fetch_jingcai_matches
 from pinnacle_client import fill_missing_pinnacle_from_history, match_pinnacle_events
 from report_builder import build_html_dashboard, build_markdown_report
@@ -93,9 +95,9 @@ def _resolve_init_rec(series: list[dict]) -> dict | None:
     return {"ts": series[0].get("ts"), "jc": base_jc, "pinnacle": base_pin}
 
 
-def _trim_history_series(series: list[dict], max_len: int = 72) -> list[dict]:
-    """固定保留第一口真初盘 series[0]（及首口平博初盘）+ 最近变盘节点，总长不超过 max_len。"""
-    if len(series) <= max_len:
+def _trim_history_series(series: list[dict], max_len: int | None = None) -> list[dict]:
+    """默认保留全部变盘节点；显式指定 max_len > 0 时固定保留 series[0]（及首口平博初盘）+ 最近节点。"""
+    if max_len is None or max_len <= 0 or len(series) <= max_len:
         return series
     first_pin_idx = next(
         (i for i, r in enumerate(series) if (r.get("pinnacle") or {}).get("1x2")),
@@ -105,6 +107,43 @@ def _trim_history_series(series: list[dict], max_len: int = 72) -> list[dict]:
     if first_pin_idx is not None and 0 < first_pin_idx < tail_start_with_one_pin:
         return [series[0], series[first_pin_idx]] + series[-(max_len - 2):]
     return [series[0]] + series[-(max_len - 1):]
+
+
+def compress_old_snapshots(
+    snap_dir: Path,
+    now_bj: datetime,
+    keep_raw_days: int | None = None,
+) -> int:
+    """将早于 keep_raw_days 天的历史 .jsonl 确定性 gzip 压缩为 .jsonl.gz 并移除原文件。"""
+    keep_days = (
+        keep_raw_days
+        if keep_raw_days is not None
+        else max(1, int(os.getenv("SNAPSHOT_KEEP_RAW_DAYS", "2").strip() or "2"))
+    )
+    if not snap_dir.exists():
+        return 0
+    compressed_cnt = 0
+    for fp in sorted(snap_dir.glob("*.jsonl")):
+        try:
+            file_date = datetime.strptime(fp.stem, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if (now_bj.date() - file_date).days < keep_days:
+            continue
+        raw_bytes = fp.read_bytes()
+        gz_path = snap_dir / f"{fp.name}.gz"
+        if gz_path.exists():
+            existing = gzip.decompress(gz_path.read_bytes())
+            if existing and existing != raw_bytes:
+                raw_bytes = existing.rstrip(b"\n") + b"\n" + raw_bytes
+        compressed = gzip.compress(raw_bytes, compresslevel=9, mtime=0)
+        tmp_path = snap_dir / f".{fp.name}.gz.tmp"
+        tmp_path.write_bytes(compressed)
+        tmp_path.replace(gz_path)
+        if gzip.decompress(gz_path.read_bytes()) == raw_bytes:
+            fp.unlink()
+            compressed_cnt += 1
+    return compressed_cnt
 
 
 def run_once(include_ended: bool = False, send_email: bool | None = None) -> dict:
@@ -125,6 +164,8 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
     analyses: list[dict] = []
     snap_records: list[dict] = []
     changed_count = 0
+    changed_keys: set[str] = set()
+    max_hist = int(os.getenv("ODDS_HISTORY_MAX_LEN", "0").strip() or "0")
 
     for jc in jc_matches:
         key = jc["key"]
@@ -166,8 +207,9 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
         )
         if should_append:
             changed_count += 1
+            changed_keys.add(key)
             series.append(cur_rec)
-            history[key] = _trim_history_series(series, max_len=72)
+            history[key] = _trim_history_series(series, max_len=max_hist if max_hist > 0 else None)
 
         snap_records.append({
             "ts": run_ts,
@@ -218,6 +260,22 @@ def run_once(include_ended: bool = False, send_email: bool | None = None) -> dic
         with snap_file.open("a", encoding="utf-8") as f:
             for rec in snap_records:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    compressed_cnt = compress_old_snapshots(SNAP_DIR, now_bj)
+    if compressed_cnt:
+        print(f"[归档] 已压缩 {compressed_cnt} 个历史快照文件 (.jsonl.gz)")
+
+    gs_stats = sync_to_google_sheets(
+        run_hm=run_hm,
+        now_bj=now_bj,
+        analyses=analyses,
+        changed_keys=changed_keys,
+        history=cleaned_history,
+        ledger=ledger,
+        ai_cache=_load_json(AI_CACHE_FILE, {}),
+        init_resolver=_resolve_init_rec,
+    )
+    if gs_stats.get("enabled"):
+        print(f"[GSheets] {gs_stats['note']}")
 
     REPORT_MD_FILE.parent.mkdir(parents=True, exist_ok=True)
     REPORT_MD_FILE.write_text(build_markdown_report(run_hm, analyses, warnings, ledger_summary=ledger_summary), encoding="utf-8")
