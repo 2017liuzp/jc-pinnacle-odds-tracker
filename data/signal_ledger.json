@@ -917,7 +917,7 @@
           "pin_ou25_over": 2.53
         }
       },
-      "settled": false,
+      "settled": true,
       "updated_at": "2027-01-02T19:08:10+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
@@ -935,7 +935,12 @@
         2.97,
         2.91
       ],
-      "goal_line": "-1"
+      "goal_line": "-1",
+      "score": "2:1",
+      "total_goals": 3,
+      "result_1x2": "主胜",
+      "over25_hit": true,
+      "fav_hit": true
     },
     "周六003_巴列卡诺_马竞": {
       "match_key": "周六003_巴列卡诺_马竞",
@@ -995,12 +1000,12 @@
         "final_high_trap": true,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "+1",
           "jc_odd": 1.88,
-          "payout": 0.969
+          "payout": 0.9661
         },
         "ttg_unilateral_over": {
           "ts": "2027-01-02T13:38:18+08:00",
@@ -1008,22 +1013,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 82,
       "market_tag": "高危诱盘",
       "favorite": "客胜",
-      "favorite_prob": 47.96,
+      "favorite_prob": 48.18,
       "jc_odds": [
         3.6,
         3.85,
         1.66
       ],
       "pin_odds": [
-        3.62,
+        3.65,
         3.91,
-        2.04
+        2.03
       ],
       "goal_line": "+1"
     },
@@ -1058,7 +1063,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 89,
@@ -1072,8 +1077,8 @@
       ],
       "pin_odds": [
         2.4,
-        3.32,
-        3.26
+        3.28,
+        3.3
       ],
       "goal_line": "-1"
     },
@@ -1087,34 +1092,34 @@
       "first_seen": "2027-01-01T11:20:32+08:00",
       "signals": {
         "final_low_risk": false,
-        "final_high_trap": true,
+        "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "-1",
           "jc_odd": 6.15,
-          "payout": 0.9852
+          "payout": 0.9496
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
-      "risk_level": "高风险",
-      "risk_score": 75,
+      "risk_level": "中风险",
+      "risk_score": 59,
       "market_tag": "",
-      "favorite": "主胜",
-      "favorite_prob": 35.33,
+      "favorite": "客胜",
+      "favorite_prob": 35.61,
       "jc_odds": [
         2.66,
         2.82,
         2.45
       ],
       "pin_odds": [
-        2.76,
-        3.24,
-        2.82
+        2.84,
+        3.25,
+        2.74
       ],
       "goal_line": "-1"
     },
@@ -1131,7 +1136,7 @@
         "final_high_trap": true,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "+1",
@@ -1144,7 +1149,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 65,
@@ -1181,22 +1186,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 26,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 69.0,
+      "favorite_prob": 69.06,
       "jc_odds": [
         1.25,
         5.65,
         6.15
       ],
       "pin_odds": [
-        1.405,
-        5.84,
-        6.73
+        1.403,
+        5.85,
+        6.74
       ],
       "goal_line": "-1"
     },
@@ -1213,7 +1218,7 @@
         "final_high_trap": false,
         "final_chicken_rib": true,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "-1",
@@ -1227,7 +1232,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 37,
@@ -1259,7 +1264,7 @@
         "final_high_trap": true,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "+1",
@@ -1272,7 +1277,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 85,
@@ -1304,7 +1309,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "+2",
@@ -1313,7 +1318,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 25,
@@ -1337,16 +1342,16 @@
       "kickoff_str": "01-03 04:00",
       "first_seen": "2027-01-01T11:20:32+08:00",
       "signals": {
-        "final_low_risk": true,
-        "final_high_trap": false,
+        "final_low_risk": false,
+        "final_high_trap": true,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "-1",
           "jc_odd": 2.7,
-          "payout": 0.9758
+          "payout": 0.9815
         },
         "ttg_unilateral_under": {
           "ts": "2027-01-02T18:08:09+08:00",
@@ -1354,22 +1359,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
-      "risk_level": "低风险",
-      "risk_score": 32,
-      "market_tag": "",
+      "risk_level": "中风险",
+      "risk_score": 42,
+      "market_tag": "高危诱盘",
       "favorite": "主胜",
-      "favorite_prob": 63.36,
+      "favorite_prob": 62.92,
       "jc_odds": [
         1.32,
         4.5,
         6.25
       ],
       "pin_odds": [
-        1.529,
-        4.69,
-        6.06
+        1.541,
+        4.66,
+        5.96
       ],
       "goal_line": "-1"
     },
@@ -1391,7 +1396,7 @@
           "jc_6plus_odd": 6.67
         },
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "+1",
@@ -1400,7 +1405,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 81,
@@ -1446,7 +1451,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 37,
@@ -1478,7 +1483,7 @@
         "final_high_trap": true,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "-1",
@@ -1487,22 +1492,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 84,
       "market_tag": "高危诱盘",
       "favorite": "主胜",
-      "favorite_prob": 45.99,
+      "favorite_prob": 46.21,
       "jc_odds": [
         1.7,
         3.6,
         3.67
       ],
       "pin_odds": [
-        2.12,
-        3.63,
-        3.59
+        2.11,
+        3.64,
+        3.61
       ],
       "goal_line": "-1"
     },
@@ -1515,7 +1520,7 @@
       "kickoff_str": "01-03 04:30",
       "first_seen": "2027-01-01T11:20:32+08:00",
       "signals": {
-        "final_low_risk": false,
+        "final_low_risk": true,
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
@@ -1537,22 +1542,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
-      "risk_level": "中风险",
-      "risk_score": 40,
+      "risk_level": "低风险",
+      "risk_score": 34,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 69.99,
+      "favorite_prob": 71.49,
       "jc_odds": [
         1.2,
         5.2,
         8.8
       ],
       "pin_odds": [
-        1.38,
-        5.26,
-        8.29
+        1.351,
+        5.45,
+        8.95
       ],
       "goal_line": "-1"
     },
@@ -1569,7 +1574,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "-1",
@@ -1578,7 +1583,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 40,
@@ -1611,7 +1616,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 27,
@@ -1639,7 +1644,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "-1",
@@ -1648,7 +1653,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 44,
@@ -1681,7 +1686,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 49,
@@ -1714,7 +1719,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 19,
@@ -1747,7 +1752,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 67,
@@ -1780,7 +1785,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 69,
@@ -1812,7 +1817,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "-1",
@@ -1821,7 +1826,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 34,
@@ -1854,7 +1859,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 44,
@@ -1887,7 +1892,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 27,
@@ -1920,7 +1925,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 39,
@@ -1953,7 +1958,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 57,
@@ -1986,7 +1991,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 57,
@@ -2024,22 +2029,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
-      "risk_score": 33,
+      "risk_score": 34,
       "market_tag": "",
       "favorite": "客胜",
-      "favorite_prob": 61.75,
+      "favorite_prob": 61.01,
       "jc_odds": [
         5.05,
         4.4,
         1.4
       ],
       "pin_odds": [
-        5.17,
-        4.94,
-        1.565
+        5.11,
+        4.82,
+        1.585
       ],
       "goal_line": "+1"
     },
@@ -2065,22 +2070,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
-      "risk_score": 44,
+      "risk_score": 45,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 50.57,
+      "favorite_prob": 49.69,
       "jc_odds": [
         1.72,
         3.28,
         3.95
       ],
       "pin_odds": [
-        1.917,
-        3.62,
-        4.28
+        1.952,
+        3.57,
+        4.19
       ],
       "goal_line": "-1"
     },
@@ -2098,7 +2103,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 33,
@@ -2130,7 +2135,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "-2",
@@ -2143,18 +2148,18 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 26,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 83.85,
+      "favorite_prob": 83.8,
       "jc_odds": null,
       "pin_odds": [
-        1.153,
-        8.41,
-        20.77
+        1.154,
+        8.39,
+        20.67
       ],
       "goal_line": "-2"
     },
@@ -2171,7 +2176,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "-1",
@@ -2180,22 +2185,22 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 49,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 61.47,
+      "favorite_prob": 61.19,
       "jc_odds": [
         1.38,
         4.25,
         5.6
       ],
       "pin_odds": [
-        1.578,
-        4.37,
-        5.94
+        1.585,
+        4.35,
+        5.87
       ],
       "goal_line": "-1"
     },
@@ -2225,20 +2230,20 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "高风险",
       "risk_score": 73,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 46.94,
+      "favorite_prob": 46.82,
       "jc_odds": [
         1.91,
         2.85,
         3.78
       ],
       "pin_odds": [
-        2.08,
+        2.09,
         3.2,
         4.33
       ],
@@ -2257,7 +2262,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "-2",
@@ -2266,13 +2271,13 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "低风险",
       "risk_score": 28,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 76.66,
+      "favorite_prob": 76.64,
       "jc_odds": [
         1.12,
         6.6,
@@ -2280,8 +2285,8 @@
       ],
       "pin_odds": [
         1.257,
-        6.73,
-        10.68
+        6.72,
+        10.67
       ],
       "goal_line": "-2"
     },
@@ -2307,13 +2312,13 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 59,
       "market_tag": "",
       "favorite": "主胜",
-      "favorite_prob": 51.23,
+      "favorite_prob": 51.11,
       "jc_odds": [
         1.71,
         3.3,
@@ -2321,8 +2326,8 @@
       ],
       "pin_odds": [
         1.909,
-        3.55,
-        4.61
+        3.49,
+        4.66
       ],
       "goal_line": "-1"
     },
@@ -2339,7 +2344,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "-1",
@@ -2348,7 +2353,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 50,
@@ -2381,7 +2386,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 41,
@@ -2413,7 +2418,7 @@
         "final_high_trap": false,
         "final_chicken_rib": true,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 2,
           "side_label": "让负",
           "goal_line": "-1",
@@ -2422,7 +2427,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 39,
@@ -2455,22 +2460,22 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 39,
       "market_tag": "",
       "favorite": "客胜",
-      "favorite_prob": 56.1,
+      "favorite_prob": 56.28,
       "jc_odds": [
         4.85,
         3.7,
         1.51
       ],
       "pin_odds": [
-        4.69,
-        3.98,
-        1.685
+        4.71,
+        4.0,
+        1.68
       ],
       "goal_line": "+1"
     },
@@ -2488,7 +2493,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 53,
@@ -2521,7 +2526,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 51,
@@ -2554,7 +2559,7 @@
         "final_chicken_rib": false
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 38,
@@ -2586,7 +2591,7 @@
         "final_high_trap": false,
         "final_chicken_rib": false,
         "hhad_high_value": {
-          "ts": "2027-01-02T21:08:09+08:00",
+          "ts": "2027-01-02T21:32:06+08:00",
           "side_idx": 0,
           "side_label": "让胜",
           "goal_line": "-1",
@@ -2595,7 +2600,7 @@
         }
       },
       "settled": false,
-      "updated_at": "2027-01-02T21:08:09+08:00",
+      "updated_at": "2027-01-02T21:32:06+08:00",
       "matched_pinnacle": true,
       "risk_level": "中风险",
       "risk_score": 51,
