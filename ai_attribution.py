@@ -26,6 +26,14 @@ def _env(key: str, default: str = "") -> str:
     return os.getenv(key, "").strip() or default
 
 
+def _is_auth_error(err_text: str) -> bool:
+    return "HTTP 401" in err_text or "API_KEY_INVALID" in err_text
+
+
+def _is_quota_or_perm_error(err_text: str) -> bool:
+    return any(code in err_text for code in ("HTTP 401", "HTTP 402", "HTTP 403", "HTTP 404", "HTTP 429"))
+
+
 def detect_attribution_triggers(analysis: dict) -> tuple[bool, int, list[str]]:
     """
     判断单场比赛是否值得触发轻量化 AI 归因。
@@ -78,7 +86,14 @@ def detect_attribution_triggers(analysis: dict) -> tuple[bool, int, list[str]]:
     return bool(reasons), priority, reasons
 
 
-def _needs_refresh(cached_entry: dict | None, analysis: dict, now_ts: float, cooldown_min: int = 90) -> bool:
+def _needs_refresh(
+    cached_entry: dict | None,
+    analysis: dict,
+    now_ts: float,
+    cooldown_min: int = 180,
+    gemini_available: bool = True,
+    upgrade_retry_min: int = 60,
+) -> bool:
     if not cached_entry or not cached_entry.get("summary"):
         return True
     age = now_ts - float(cached_entry.get("ts") or 0)
@@ -87,9 +102,15 @@ def _needs_refresh(cached_entry: dict | None, analysis: dict, now_ts: float, coo
     # 若旧缓存是未联网模式，10分钟后自动重新尝试联网检索升级
     if "未联网" in str(cached_entry.get("source") or "") and age >= 600:
         return True
-    # 若已配置 GEMINI_API_KEY 而旧缓存仍为其他降级模型（如 MINIMAX），自动升级为 Gemini Pro
-    if _env("GEMINI_API_KEY") and not str(cached_entry.get("source") or "").startswith("GEMINI"):
-        return True
+    # 若已配置且本轮可用 GEMINI_API_KEY 而旧缓存仍为其他降级模型（如 MINIMAX），在升级冷却期外自动尝试升级为 Gemini Pro
+    if (
+        gemini_available
+        and _env("GEMINI_API_KEY")
+        and not str(cached_entry.get("source") or "").startswith("GEMINI")
+    ):
+        last_gem_fail = float(cached_entry.get("gemini_failed_ts") or 0)
+        if last_gem_fail <= 0 or (now_ts - last_gem_fail) >= upgrade_retry_min * 60:
+            return True
     # 若在冷却期内平博又发生明显二次变盘，立即重新归因
     old_pin = cached_entry.get("pin_odds") or []
     cur_pin = (analysis.get("1x2") or {}).get("pin_odds") or []
@@ -220,13 +241,20 @@ def _post_json(url: str, headers: dict[str, str], payload: dict, timeout: int = 
         raise RuntimeError(f"HTTP {err.code}" + (f"({detail})" if detail else "")) from err
 
 
-def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
+def _call_dashscope_search(
+    prompt: str,
+    disabled_models: set[str] | None = None,
+) -> tuple[str | None, str]:
     key = _env("DASHSCOPE_API_KEY")
     if not key:
         return None, ""
     workspace = _env("DASHSCOPE_WORKSPACE", "trial")
     primary = _env("QWEN_SEARCH_MODEL") or _env("QWEN_MODEL", "qwen3.7-plus")
     models = list(dict.fromkeys([primary, "qwen-plus", "qwen3.5-plus", "qwen-flash"]))
+    blocked = disabled_models if disabled_models is not None else set()
+    if "__QWEN_ALL__" in blocked or all(f"QWEN:{m}" in blocked for m in models):
+        return None, "千问本轮已熔断跳过"
+
     endpoints: list[str] = []
     if re.fullmatch(r"trial|(?:llm|ws)-[a-z0-9-]+", workspace):
         endpoints.append(f"https://{workspace}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation")
@@ -236,6 +264,8 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
     for url in endpoints:
         got_http_response = False
         for model in models:
+            if f"QWEN:{model}" in blocked:
+                continue
             payload = {
                 "model": model,
                 "input": {"messages": [{"role": "user", "content": [{"text": prompt}]}]},
@@ -255,8 +285,15 @@ def _call_dashscope_search(prompt: str) -> tuple[str | None, str]:
                 data = _post_json(url, {"Authorization": f"Bearer {key}"}, payload)
                 got_http_response = True
             except Exception as exc:
+                err_str = str(exc)
                 last_err = f"{model}: {exc}"
-                if "HTTP 4" in str(exc):
+                if _is_auth_error(err_str):
+                    blocked.add("__QWEN_ALL__")
+                    got_http_response = True
+                    break
+                if _is_quota_or_perm_error(err_str):
+                    blocked.add(f"QWEN:{model}")
+                if "HTTP 4" in err_str:
                     got_http_response = True
                 continue
             choices = ((data.get("output") or {}).get("choices") or [])
@@ -281,7 +318,11 @@ def _clean_ai_text(raw: str) -> str:
     return re.sub(r"^\s*<think>.*?</think>\s*", "", str(raw or ""), flags=re.S).strip()
 
 
-def _call_gemini_pro(analysis: dict, reasons: list[str]) -> tuple[str | None, str]:
+def _call_gemini_pro(
+    analysis: dict,
+    reasons: list[str],
+    disabled_models: set[str] | None = None,
+) -> tuple[str | None, str]:
     """
     优先调用 Gemini Pro (默认 gemini-3.1-pro-preview -> gemini-2.5-pro -> gemini-3-flash-preview)：
     1) 先尝试原生 generateContent + google_search 实时联网检索；
@@ -298,16 +339,22 @@ def _call_gemini_pro(analysis: dict, reasons: list[str]) -> tuple[str | None, st
         if m and re.fullmatch(r"[A-Za-z0-9_./:-]{1,100}", m)
     ]
 
+    blocked = disabled_models if disabled_models is not None else set()
+    if "__GEMINI_ALL__" in blocked or (models and all(f"GEMINI:{m}" in blocked for m in models)):
+        return None, "GEMINI本轮已熔断跳过"
+
     last_err = ""
     search_prompt = _build_prompt(analysis, reasons, with_search=True)
-    for model in models[:2]:
+    for model in models:
+        if f"GEMINI:{model}" in blocked:
+            continue
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
             "contents": [{"role": "user", "parts": [{"text": search_prompt}]}],
             "tools": [{"google_search": {}}],
             "generationConfig": {
                 "temperature": 0.2,
-                "maxOutputTokens": 3000,
+                "maxOutputTokens": 8192,
             },
         }
         try:
@@ -326,24 +373,37 @@ def _call_gemini_pro(analysis: dict, reasons: list[str]) -> tuple[str | None, st
                     grounded = bool(gm.get("webSearchQueries") or gm.get("groundingChunks") or gm.get("searchEntryPoint"))
                     tag = "GEMINI联网" if grounded else "GEMINI"
                     return txt, f"{tag}({model})"
-            last_err = f"{model}(search): 返回为空"
+                finish_reason = cands[0].get("finishReason") or "UNKNOWN"
+                last_err = f"{model}(search): 返回为空(finish={finish_reason})"
+            else:
+                last_err = f"{model}(search): 返回为空"
         except Exception as exc:
+            err_str = str(exc)
             last_err = f"{model}(search): {exc}"
-            if "HTTP 401" in str(exc):
+            if _is_auth_error(err_str):
+                blocked.add("__GEMINI_ALL__")
                 return None, f"GEMINI: {exc}"
+            if "HTTP 400" in err_str:
+                break
+            if _is_quota_or_perm_error(err_str):
+                blocked.add(f"GEMINI:{model}")
             continue
+
+    avail_compat = [] if "__GEMINI_ALL__" in blocked else [m for m in models if f"GEMINI:{m}" not in blocked]
+    if not avail_compat:
+        return None, last_err or "GEMINI调用失败"
 
     news_headlines = fetch_google_news_headlines(analysis)
     rss_prompt = _build_prompt(analysis, reasons, with_search=False, news_headlines=news_headlines)
     tag = "+GoogleNews联网" if news_headlines else "·未联网"
     compat_url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 
-    for model in models:
+    for model in avail_compat:
         is_pro = "pro" in model.lower()
         payload = {
             "model": model,
             "messages": [{"role": "user", "content": rss_prompt}],
-            "max_completion_tokens": 4000 if is_pro else 1200,
+            "max_completion_tokens": 8000 if is_pro else 2500,
             "reasoning_effort": "low",
             "temperature": 0.2,
         }
@@ -356,9 +416,13 @@ def _call_gemini_pro(analysis: dict, reasons: list[str]) -> tuple[str | None, st
                     return txt, f"GEMINI({model}{tag})"
             last_err = f"{model}: 返回为空"
         except Exception as exc:
+            err_str = str(exc)
             last_err = f"GEMINI({model}): {exc}"
-            if "HTTP 401" in str(exc):
+            if _is_auth_error(err_str):
+                blocked.add("__GEMINI_ALL__")
                 break
+            if _is_quota_or_perm_error(err_str):
+                blocked.add(f"GEMINI:{model}")
             continue
 
     return None, last_err or "GEMINI调用失败"
@@ -423,7 +487,7 @@ def enrich_analyses_with_ai(
     analyses: list[dict],
     cache_path: Path,
     max_calls: int | None = None,
-    cooldown_minutes: int = 90,
+    cooldown_minutes: int | None = None,
     now_ts: float | None = None,
 ) -> tuple[list[dict], dict]:
     """
@@ -432,6 +496,11 @@ def enrich_analyses_with_ai(
     """
     ref_ts = now_ts if now_ts is not None else time.time()
     limit = max_calls if max_calls is not None else max(0, min(6, int(_env("AI_ATTR_MAX_MATCHES", "4"))))
+    eff_cooldown = (
+        cooldown_minutes
+        if cooldown_minutes is not None
+        else max(30, int(_env("AI_ATTR_COOLDOWN_MIN", "180")))
+    )
 
     cache: dict = {}
     if cache_path.exists():
@@ -455,13 +524,35 @@ def enrich_analyses_with_ai(
 
     called = 0
     cached_hits = 0
+    degraded: list[str] = []
     errors: list[str] = []
+    disabled_models: set[str] = set()
     prefer_gemini = _env("AI_PRIMARY", "GEMINI").upper() == "GEMINI"
+
+    primary_gem = _env("GEMINI_MODEL", "gemini-3.1-pro-preview")
+    fb_gem = _env("GEMINI_FALLBACK_MODEL", "gemini-3-flash-preview")
+    gem_models = [
+        m for m in dict.fromkeys([primary_gem, "gemini-2.5-pro", fb_gem, "gemini-2.5-flash"])
+        if m and re.fullmatch(r"[A-Za-z0-9_./:-]{1,100}", m)
+    ]
+
+    def _gemini_usable() -> bool:
+        return (
+            has_gemini
+            and "__GEMINI_ALL__" not in disabled_models
+            and any(f"GEMINI:{m}" not in disabled_models for m in gem_models)
+        )
 
     for _, a, reasons in candidates:
         key = a["match_key"]
         prev = cache.get(key)
-        if not _needs_refresh(prev, a, ref_ts, cooldown_min=cooldown_minutes):
+        if not _needs_refresh(
+            prev,
+            a,
+            ref_ts,
+            cooldown_min=eff_cooldown,
+            gemini_available=(_gemini_usable() if prefer_gemini else False),
+        ):
             a["ai_attribution"] = {
                 "summary": prev["summary"],
                 "source": prev.get("source", "缓存"),
@@ -472,24 +563,44 @@ def enrich_analyses_with_ai(
             continue
 
         if called >= limit:
+            if isinstance(prev, dict) and prev.get("summary"):
+                a["ai_attribution"] = {
+                    "summary": prev["summary"],
+                    "source": prev.get("source", "缓存"),
+                    "reasons": reasons,
+                    "cached": True,
+                }
+                cached_hits += 1
             continue
 
         summary: str | None = None
         source = ""
         err_msg = ""
+        gemini_failed = False
+        gemini_err = ""
         if has_gemini and prefer_gemini:
-            try:
-                summary, res_info = _call_gemini_pro(a, reasons)
-                if summary:
-                    source = res_info
-                elif res_info:
-                    err_msg = res_info
-            except Exception as exc:
-                err_msg = str(exc)
+            if _gemini_usable():
+                try:
+                    summary, res_info = _call_gemini_pro(a, reasons, disabled_models=disabled_models)
+                    if summary:
+                        source = res_info
+                    else:
+                        gemini_failed = True
+                        gemini_err = res_info or "GEMINI调用失败"
+                        err_msg = gemini_err
+                except Exception as exc:
+                    gemini_failed = True
+                    gemini_err = str(exc)
+                    err_msg = gemini_err
+            else:
+                gemini_failed = True
 
         if not summary and has_dashscope:
             try:
-                summary, res_info = _call_dashscope_search(_build_prompt(a, reasons, with_search=True))
+                summary, res_info = _call_dashscope_search(
+                    _build_prompt(a, reasons, with_search=True),
+                    disabled_models=disabled_models,
+                )
                 if summary:
                     source = res_info
                 elif res_info:
@@ -510,7 +621,7 @@ def enrich_analyses_with_ai(
 
         if not summary and has_gemini and not prefer_gemini:
             try:
-                summary, res_info = _call_gemini_pro(a, reasons)
+                summary, res_info = _call_gemini_pro(a, reasons, disabled_models=disabled_models)
                 if summary:
                     source = res_info
                 elif res_info and res_info not in err_msg:
@@ -526,15 +637,31 @@ def enrich_analyses_with_ai(
                 "reasons": reasons,
                 "cached": False,
             }
-            cache[key] = {
+            if gemini_err and gemini_err != "GEMINI本轮已熔断跳过" and not source.startswith("GEMINI"):
+                deg_msg = f"{gemini_err} -> {source.split('(')[0]}"
+                if deg_msg not in degraded:
+                    degraded.append(deg_msg)
+            cache_entry = {
                 "ts": ref_ts,
                 "summary": summary,
                 "source": source,
                 "pin_odds": (a.get("1x2") or {}).get("pin_odds"),
                 "ah_line": ((a.get("handicap") or {}).get("pin_main_ah") or {}).get("line"),
             }
-        elif err_msg and err_msg not in errors:
-            errors.append(err_msg)
+            if gemini_failed and not source.startswith("GEMINI"):
+                cache_entry["gemini_failed_ts"] = ref_ts
+            cache[key] = cache_entry
+        else:
+            if err_msg and err_msg not in errors:
+                errors.append(err_msg)
+            if isinstance(prev, dict) and prev.get("summary"):
+                a["ai_attribution"] = {
+                    "summary": prev["summary"],
+                    "source": prev.get("source", "缓存"),
+                    "reasons": reasons,
+                    "cached": True,
+                }
+                cached_hits += 1
 
     # 清理超过 7 天的 AI 缓存
     cleaned = {
@@ -544,11 +671,13 @@ def enrich_analyses_with_ai(
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    deg_note = f" · 降级: {'; '.join(degraded)}" if degraded else ""
     err_note = f" · 异常: {'; '.join(errors)}" if errors else ""
     return analyses, {
         "triggered": len(candidates),
         "called": called,
         "cached": cached_hits,
+        "degraded": degraded,
         "errors": errors,
-        "note": f"触发 {len(candidates)} 场（新调用 {called} · 复用缓存 {cached_hits}{err_note}）",
+        "note": f"触发 {len(candidates)} 场（新调用 {called} · 复用缓存 {cached_hits}{deg_note}{err_note}）",
     }

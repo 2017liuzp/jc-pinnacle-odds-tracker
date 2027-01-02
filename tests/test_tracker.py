@@ -455,6 +455,123 @@ class TestAiAttribution(unittest.TestCase):
                     self.assertEqual(compat_payload["model"], "gemini-3.1-pro-preview")
                     self.assertGreaterEqual(compat_payload["max_completion_tokens"], 4000)
 
+    def test_circuit_breaker_cache_preservation_and_degraded_diagnostics(self):
+        import json
+
+        def _make_match(key: str, num: str, home: str, away: str, score: int) -> dict:
+            return {
+                "match_key": key,
+                "match_num": num,
+                "league": "英超",
+                "home": home,
+                "away": away,
+                "kickoff_str": "01-02 23:00",
+                "pinnacle_teams": f"{home} vs {away}",
+                "1x2": {
+                    "pin_odds": [2.10, 3.40, 3.50],
+                    "pin_delta_init": [0.10, 0.0, -0.08],
+                    "pin_delta_prev": [0.05, 0.0, -0.05],
+                    "pin_prob_delta_pct": [-1.5, 0.0, 1.5],
+                    "signals": [],
+                },
+                "handicap": {
+                    "goal_line": "-1",
+                    "pin_main_ah": {"line": -0.5, "home": 1.95, "away": 1.95},
+                    "ah_movement": {},
+                    "signals": [],
+                },
+                "totals": {"signals": []},
+                "correct_score": {"top_scores": []},
+                "risk": {"risk_score": score, "risk_level": "高风险", "factors": []},
+            }
+
+        m1 = _make_match("周六001_主1_客1", "周六001", "Home1", "Away1", 90)
+        m2 = _make_match("周六002_主2_客2", "周六002", "Home2", "Away2", 75)
+        m3 = _make_match("周六003_主3_客3", "周六003", "Home3", "Away3", 65)
+        now_ts = 20000.0
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "ai_cache.json"
+            cache_file.write_text(
+                json.dumps(
+                    {
+                        "周六002_主2_客2": {
+                            "ts": now_ts - 300.0,
+                            "summary": "旧MINIMAX缓存",
+                            "source": "MINIMAX(MiniMax-M2.5+GoogleNews联网)",
+                            "pin_odds": [2.10, 3.40, 3.50],
+                            "ah_line": -0.5,
+                        },
+                        "周六003_主3_客3": {
+                            "ts": now_ts - 5 * 3600,
+                            "summary": "旧GEMINI联网缓存",
+                            "source": "GEMINI联网(gemini-3.1-pro-preview)",
+                            "pin_odds": [2.10, 3.40, 3.50],
+                            "ah_line": -0.5,
+                        },
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            env_patch = {
+                "GEMINI_API_KEY": "g-test",
+                "DASHSCOPE_API_KEY": "sk-test",
+                "AI_PRIMARY": "GEMINI",
+            }
+            with patch.dict(os.environ, env_patch, clear=False):
+                # 1) m1 触发 Gemini 429 熔断：4 个模型各探测 1 次后熔断；m2 复用旧 MINIMAX；m3 超额仍保留旧 GEMINI 缓存
+                with patch("ai_attribution._post_json", side_effect=RuntimeError("HTTP 429(RESOURCE_EXHAUSTED)")) as mock_post, \
+                     patch("ai_attribution._call_dashscope_search", return_value=(None, "qwen3.7-plus: HTTP 403")), \
+                     patch("ai_attribution.fetch_google_news_headlines", return_value=["[Fri, 01 Jan] Team news"]), \
+                     patch("ai_attribution._call_openai_compat", return_value=("MiniMax兜底结论", "MINIMAX(MiniMax-M2.5+GoogleNews联网)")):
+                    _, st1 = ai_attr.enrich_analyses_with_ai([m1, m2, m3], cache_file, max_calls=1, now_ts=now_ts)
+
+                self.assertEqual(mock_post.call_count, 4)
+                self.assertEqual(st1["called"], 1)
+                self.assertEqual(st1["cached"], 2)
+                self.assertFalse(m1["ai_attribution"]["cached"])
+                self.assertEqual(m1["ai_attribution"]["source"], "MINIMAX(MiniMax-M2.5+GoogleNews联网)")
+                self.assertTrue(m2["ai_attribution"]["cached"])
+                self.assertEqual(m2["ai_attribution"]["summary"], "旧MINIMAX缓存")
+                self.assertTrue(m3["ai_attribution"]["cached"])
+                self.assertEqual(m3["ai_attribution"]["source"], "GEMINI联网(gemini-3.1-pro-preview)")
+                self.assertTrue(any("HTTP 429" in d for d in st1["degraded"]))
+                self.assertIn("降级:", st1["note"])
+
+                saved_cache = json.loads(cache_file.read_text(encoding="utf-8"))
+                self.assertEqual(saved_cache["周六001_主1_客1"]["gemini_failed_ts"], now_ts)
+
+                # 2) 30 分钟后（未满 60 分钟升级冷却期）：m1 不再强刷，打破死循环
+                for m in (m1, m2, m3):
+                    m.pop("ai_attribution", None)
+                with patch("ai_attribution._post_json", side_effect=RuntimeError("HTTP 429(RESOURCE_EXHAUSTED)")), \
+                     patch("ai_attribution._call_dashscope_search", return_value=(None, "qwen3.7-plus: HTTP 403")), \
+                     patch("ai_attribution.fetch_google_news_headlines", return_value=["[Fri, 01 Jan] Team news"]), \
+                     patch("ai_attribution._call_openai_compat", return_value=("MiniMax兜底结论2", "MINIMAX(MiniMax-M2.5+GoogleNews联网)")):
+                    ai_attr.enrich_analyses_with_ai([m1, m2, m3], cache_file, max_calls=2, now_ts=now_ts + 1800.0)
+                self.assertTrue(m1["ai_attribution"]["cached"])
+
+                # 3) 65 分钟后（已满 60 分钟升级冷却期）：Gemini 恢复后自动升级，且原生请求带 maxOutputTokens=8192
+                for m in (m1, m2, m3):
+                    m.pop("ai_attribution", None)
+                captured_payloads = []
+                def _ok_post(url, headers, payload, timeout=45):
+                    captured_payloads.append(payload)
+                    return {
+                        "candidates": [{
+                            "content": {"parts": [{"text": "Gemini恢复后的联网分析结论。"}]},
+                            "groundingMetadata": {"webSearchQueries": ["Home1 Away1 team news"]},
+                        }]
+                    }
+
+                with patch("ai_attribution._post_json", side_effect=_ok_post):
+                    ai_attr.enrich_analyses_with_ai([m1, m2, m3], cache_file, max_calls=2, now_ts=now_ts + 3900.0)
+                self.assertFalse(m1["ai_attribution"]["cached"])
+                self.assertEqual(m1["ai_attribution"]["source"], "GEMINI联网(gemini-3.1-pro-preview)")
+                self.assertEqual(captured_payloads[0]["generationConfig"]["maxOutputTokens"], 8192)
+
 
 import settlement as stl
 
