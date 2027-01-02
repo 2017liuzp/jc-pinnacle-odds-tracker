@@ -1,14 +1,14 @@
 {
-  "updated_at": "2027-01-02T09:47:32+08:00",
+  "updated_at": "2027-01-02T10:08:10+08:00",
   "match_count": 32,
   "pinnacle_matched": 32,
   "ai_stats": {
     "triggered": 15,
     "called": 4,
-    "cached": 6,
+    "cached": 10,
     "degraded": [],
     "errors": [],
-    "note": "触发 15 场（新调用 4 · 复用缓存 6）"
+    "note": "触发 15 场（新调用 4 · 复用缓存 10）"
   },
   "ledger_summary": {
     "settled_count": 18,
@@ -150,14 +150,14 @@
       "handicap": {
         "goal_line": "-1",
         "jc_hhad_odds": [
-          3.0,
-          3.35,
+          2.95,
+          3.42,
           1.97
         ],
-        "jc_hhad_payout": 0.8776,
+        "jc_hhad_payout": 0.878,
         "jc_hhad_delta_init": [
-          0.0,
-          0.0,
+          -0.05,
+          0.07,
           0.0
         ],
         "pin_main_ah": {
@@ -181,18 +181,17 @@
         ],
         "equiv_source": "平博3-Way Handicap(-1)",
         "jc_hhad_ev": [
-          -0.0475,
-          -0.1893,
+          -0.0634,
+          -0.1724,
           -0.1322
         ],
         "jc_hhad_item_payouts": [
-          0.9525,
-          0.8107,
+          0.9366,
+          0.8276,
           0.8678
         ],
         "signals": [
-          "竞彩让胜返还高达95.2%",
-          "竞彩让平过度压水(单项返还81.1%)"
+          "竞彩让胜返还高达93.7%"
         ]
       },
       "totals": {
@@ -289,48 +288,51 @@
           }
         ],
         "pin_exact_goals_payout": 0.9165,
-        "jc_ttg_payout": 0.7979,
-        "jc_over25_prob": 0.5581,
-        "jc_2_3_prob": 0.4344,
-        "jc_implied_mean_goals": 2.959,
-        "jc_6plus_odd": 8.57,
-        "jc_6plus_payout": 0.6481,
+        "jc_ttg_payout": 0.7973,
+        "jc_over25_prob": 0.5784,
+        "jc_2_3_prob": 0.4252,
+        "jc_implied_mean_goals": 3.061,
+        "jc_6plus_odd": 7.32,
+        "jc_6plus_payout": 0.5535,
         "jc_ttg_deltas": {
-          "2球": 0.1,
+          "0球": 0.5,
+          "1球": 0.3,
+          "2球": 0.25,
           "3球": 0.1,
-          "5球": -0.3,
-          "6球": -1.0,
-          "7+球": -2.5
+          "4球": -0.1,
+          "5球": -0.45,
+          "6球": -2.5,
+          "7+球": -6.5
         },
         "ttg_buckets": [
           {
             "label": "0球",
-            "jc_odd": 12.5,
-            "jc_prob": 6.4,
-            "jc_delta": 0.0,
+            "jc_odd": 13.0,
+            "jc_prob": 6.1,
+            "jc_delta": 0.5,
             "pin_odd": 13.98,
             "pin_fair_prob": 6.6,
-            "jc_item_payout": 0.8195,
+            "jc_item_payout": 0.8523,
             "is_top2": false
           },
           {
             "label": "1球",
-            "jc_odd": 5.1,
-            "jc_prob": 15.6,
-            "jc_delta": 0.0,
+            "jc_odd": 5.4,
+            "jc_prob": 14.8,
+            "jc_delta": 0.3,
             "pin_odd": 5.89,
             "pin_fair_prob": 15.6,
-            "jc_item_payout": 0.7936,
+            "jc_item_payout": 0.8402,
             "is_top2": false
           },
           {
             "label": "2球",
-            "jc_odd": 3.6,
-            "jc_prob": 22.2,
-            "jc_delta": 0.1,
+            "jc_odd": 3.75,
+            "jc_prob": 21.3,
+            "jc_delta": 0.25,
             "pin_odd": 4.0,
             "pin_fair_prob": 22.9,
-            "jc_item_payout": 0.8249,
+            "jc_item_payout": 0.8592,
             "is_top2": true
           },
           {
@@ -345,29 +347,29 @@
           },
           {
             "label": "4球",
-            "jc_odd": 5.15,
-            "jc_prob": 15.5,
-            "jc_delta": 0.0,
+            "jc_odd": 5.05,
+            "jc_prob": 15.8,
+            "jc_delta": -0.1,
             "pin_odd": 5.72,
             "pin_fair_prob": 16.0,
-            "jc_item_payout": 0.8252,
+            "jc_item_payout": 0.8092,
             "is_top2": false
           },
           {
             "label": "5球",
-            "jc_odd": 8.2,
-            "jc_prob": 9.7,
-            "jc_delta": -0.3,
+            "jc_odd": 8.05,
+            "jc_prob": 9.9,
+            "jc_delta": -0.45,
             "pin_odd": 9.53,
             "pin_fair_prob": 9.6,
-            "jc_item_payout": 0.7886,
+            "jc_item_payout": 0.7742,
             "is_top2": false
           },
           {
             "label": "6球",
-            "jc_odd": 15.0,
-            "jc_prob": 5.3,
-            "jc_delta": -1.0,
+            "jc_odd": 13.5,
+            "jc_prob": 5.9,
+            "jc_delta": -2.5,
             "pin_odd": null,
             "pin_fair_prob": null,
             "jc_item_payout": null,
@@ -375,9 +377,9 @@
           },
           {
             "label": "7+球",
-            "jc_odd": 20.0,
-            "jc_prob": 4.0,
-            "jc_delta": -2.5,
+            "jc_odd": 16.0,
+            "jc_prob": 5.0,
+            "jc_delta": -6.5,
             "pin_odd": null,
             "pin_fair_prob": null,
             "jc_item_payout": null,
@@ -387,12 +389,12 @@
         "top2_goal_buckets": [
           {
             "label": "2球",
-            "jc_odd": 3.6,
-            "jc_prob": 22.2,
-            "jc_delta": 0.1,
+            "jc_odd": 3.75,
+            "jc_prob": 21.3,
+            "jc_delta": 0.25,
             "pin_odd": 4.0,
             "pin_fair_prob": 22.9,
-            "jc_item_payout": 0.8249,
+            "jc_item_payout": 0.8592,
             "is_top2": true
           },
           {
@@ -408,16 +410,28 @@
         ],
         "best_goal_buckets": [],
         "bait_goal_buckets": [],
-        "suppressed_goal_buckets": [],
-        "ttg_shift_tag": "",
+        "suppressed_goal_buckets": [
+          {
+            "label": "5球",
+            "jc_odd": 8.05,
+            "jc_prob": 9.9,
+            "jc_delta": -0.45,
+            "pin_odd": 9.53,
+            "pin_fair_prob": 9.6,
+            "jc_item_payout": 0.7742,
+            "is_top2": false
+          }
+        ],
+        "ttg_shift_tag": "单边防大球",
         "intraday_note": "盘中小球峰值：平博主线曾降2.75球 / 小2.5低至2.040，临场有所回升",
         "signals": [
+          "总进球单边防大球：竞彩0~2球整排升赔↑、4~7+球整排降赔↓，小球高返还属放水弃子慎博",
           "盘中小球峰值：平博主线曾降2.75球 / 小2.5低至2.040，临场有所回升"
         ]
       },
       "correct_score": {
         "pin_cs_payout": 0.8346,
-        "jc_crs_payout": 0.6853,
+        "jc_crs_payout": 0.6851,
         "pin_score_count": 23,
         "jc_score_count": 31,
         "top_scores": [
@@ -425,10 +439,10 @@
             "score": "1:1",
             "pin_odd": 7.88,
             "pin_fair_prob": 10.59,
-            "jc_odd": 6.75,
-            "jc_item_payout": 0.715,
-            "jc_ev": -0.285,
-            "jc_delta": 0.0,
+            "jc_odd": 7.0,
+            "jc_item_payout": 0.7414,
+            "jc_ev": -0.2586,
+            "jc_delta": 0.25,
             "pin_delta": 0.43
           },
           {
@@ -455,10 +469,10 @@
             "score": "2:0",
             "pin_odd": 9.33,
             "pin_fair_prob": 8.95,
-            "jc_odd": 7.5,
-            "jc_item_payout": 0.6709,
-            "jc_ev": -0.3291,
-            "jc_delta": 0.0,
+            "jc_odd": 7.95,
+            "jc_item_payout": 0.7112,
+            "jc_ev": -0.2888,
+            "jc_delta": 0.45,
             "pin_delta": 0.7
           },
           {
@@ -475,10 +489,10 @@
             "score": "0:0",
             "pin_odd": 13.98,
             "pin_fair_prob": 5.97,
-            "jc_odd": 12.5,
-            "jc_item_payout": 0.7463,
-            "jc_ev": -0.2537,
-            "jc_delta": 0.0,
+            "jc_odd": 13.0,
+            "jc_item_payout": 0.7761,
+            "jc_ev": -0.2239,
+            "jc_delta": 0.5,
             "pin_delta": 1.5
           },
           {
@@ -504,16 +518,6 @@
         ],
         "best_value_scores": [
           {
-            "score": "4:2",
-            "pin_odd": 44.36,
-            "pin_fair_prob": 1.88,
-            "jc_odd": 48.0,
-            "jc_item_payout": 0.9029,
-            "jc_ev": -0.0971,
-            "jc_delta": 0.0,
-            "pin_delta": 3.39
-          },
-          {
             "score": "0:2",
             "pin_odd": 25.6,
             "pin_fair_prob": 3.26,
@@ -522,6 +526,16 @@
             "jc_ev": -0.1198,
             "jc_delta": 1.0,
             "pin_delta": 1.91
+          },
+          {
+            "score": "4:2",
+            "pin_odd": 44.36,
+            "pin_fair_prob": 1.88,
+            "jc_odd": 45.0,
+            "jc_item_payout": 0.8465,
+            "jc_ev": -0.1535,
+            "jc_delta": -3.0,
+            "pin_delta": 3.39
           },
           {
             "score": "1:3",
@@ -585,6 +599,7 @@
         "source": "MINIMAX(MiniMax-M2.5+GoogleNews联网)",
         "reasons": [
           "平博1X2急剧变盘(赔率变动0.130/概率变动0.3%)",
+          "总进球异动(单边防大球)",
           "内外盘显著背离/外盘领先"
         ],
         "cached": true
@@ -602,14 +617,14 @@
       "pinnacle_teams": "Cagliari vs Genoa",
       "1x2": {
         "jc_odds": [
-          2.43,
-          2.8,
-          2.7
+          2.46,
+          2.74,
+          2.72
         ],
         "jc_probs": [
-          0.3613,
-          0.3135,
-          0.3252
+          0.3569,
+          0.3204,
+          0.3227
         ],
         "jc_payout": 0.8779,
         "pin_odds": [
@@ -624,24 +639,24 @@
         ],
         "pin_payout": 0.971,
         "jc_ev": [
-          -0.1544,
-          -0.1057,
-          -0.1022
+          -0.1439,
+          -0.1248,
+          -0.0956
         ],
         "jc_item_payouts": [
-          0.8456,
-          0.8943,
-          0.8978
+          0.8561,
+          0.8752,
+          0.9044
         ],
         "jc_delta_init": [
-          0.0,
-          0.0,
-          0.0
+          0.03,
+          -0.06,
+          0.02
         ],
         "jc_delta_prev": [
-          0.0,
-          0.0,
-          0.0
+          0.03,
+          -0.06,
+          0.02
         ],
         "pin_delta_init": [
           0.02,
@@ -1694,25 +1709,25 @@
         ],
         "jc_payout": 0.8774,
         "pin_odds": [
-          3.5,
-          3.89,
+          3.52,
+          3.9,
           2.04
         ],
         "pin_fair_probs": [
-          0.2766,
-          0.2489,
-          0.4745
+          0.2756,
+          0.2488,
+          0.4756
         ],
-        "pin_payout": 0.9681,
+        "pin_payout": 0.9702,
         "jc_ev": [
-          -0.1149,
-          -0.104,
-          -0.1364
+          -0.1181,
+          -0.1043,
+          -0.1344
         ],
         "jc_item_payouts": [
-          0.8851,
-          0.896,
-          0.8636
+          0.8819,
+          0.8957,
+          0.8656
         ],
         "jc_delta_init": [
           0.18,
@@ -1725,19 +1740,19 @@
           0.0
         ],
         "pin_delta_init": [
-          -0.13,
-          -0.13,
+          -0.11,
+          -0.12,
           0.069
         ],
         "pin_delta_prev": [
-          0.0,
-          0.0,
+          0.02,
+          0.01,
           0.0
         ],
         "pin_prob_delta_pct": [
-          0.96,
-          0.78,
-          -1.73
+          0.86,
+          0.77,
+          -1.62
         ],
         "signals": [
           "内外盘背离：竞彩客胜急降(-0.08)而平博未跟(+0.069)→防内盘防守压水"
@@ -1758,16 +1773,16 @@
         ],
         "pin_main_ah": {
           "line": 0.5,
-          "home": 1.862,
-          "away": 2.05,
+          "home": 1.87,
+          "away": 2.04,
           "is_alt": false
         },
         "ah_movement": {
           "init_line": 0.5,
           "cur_line": 0.5,
           "line_diff": 0.0,
-          "home_water_diff": -0.073,
-          "away_water_diff": 0.079
+          "home_water_diff": -0.065,
+          "away_water_diff": 0.069
         },
         "intraday_note": "",
         "equiv_fair_probs": [
@@ -1787,13 +1802,13 @@
           0.8697
         ],
         "signals": [
-          "平博受让主盘(+0.5)客水偏高(2.050)，客穿盘有阻力"
+          "平博受让主盘(+0.5)客水偏高(2.040)，客穿盘有阻力"
         ]
       },
       "totals": {
         "pin_main_ou": {
           "line": 3.0,
-          "over": 1.99,
+          "over": 1.98,
           "under": 1.901,
           "is_alt": false
         },
@@ -1806,13 +1821,13 @@
         "pin_ou_lines": [
           {
             "line": 2.0,
-            "over": 1.261,
-            "under": 4.03,
+            "over": 1.26,
+            "under": 4.04,
             "over_prob": 76.2
           },
           {
             "line": 2.25,
-            "over": 1.435,
+            "over": 1.433,
             "under": 2.91,
             "over_prob": 67.0
           },
@@ -1825,14 +1840,14 @@
           {
             "line": 2.75,
             "over": 1.758,
-            "under": 2.15,
-            "over_prob": 55.0
+            "under": 2.16,
+            "over_prob": 55.1
           },
           {
             "line": 3.0,
-            "over": 1.99,
+            "over": 1.98,
             "under": 1.901,
-            "over_prob": 48.9
+            "over_prob": 49.0
           },
           {
             "line": 3.5,
@@ -2177,17 +2192,17 @@
         ]
       },
       "risk": {
-        "risk_score": 73,
+        "risk_score": 72,
         "risk_level": "高风险",
         "market_tag": "",
         "favorite": "客胜",
-        "favorite_prob": 47.45,
-        "upset_risk_prob": 52.55,
-        "draw_prob": 24.89,
+        "favorite_prob": 47.56,
+        "upset_risk_prob": 52.44,
+        "draw_prob": 24.88,
         "factors": [
-          "平博均势无强胆(客胜@2.040胜率仅47.4%，非热门率52.5%)",
+          "平博均势无强胆(客胜@2.040胜率仅47.6%，非热门率52.4%)",
           "内盘客胜独降(-0.08)而平博反升/不动(+0.069)，典型内盘过热背离",
-          "平博亚盘主线(+0.5)热门方高水(2.050)，穿盘阻力大",
+          "平博亚盘主线(+0.5)热门方高水(2.040)，穿盘阻力大",
           "竞彩比分 2:1、2:2、1:0 返还低于78%，慎追热门单比分"
         ]
       },
@@ -2195,11 +2210,11 @@
         "summary": "1) **有支撑**：拉齐奥遭遇严重中卫荒（主力舒塔洛、多克希伤缺），而佛罗伦萨深陷保级区战意足，平博降主平、升客胜赔合理反映了客队防线隐患。\n2) **价差提示**：竞彩逆势降客胜(1.82)与平博(2.04)严重背离。鉴于平博仅开客让半球浅盘且处于高水，竞彩实为利用客队榜首题材诱热。买竞彩客胜属负EV，本场明确提示**防冷**，看好主队不败。",
         "source": "GEMINI联网(gemini-3.1-pro-preview)",
         "reasons": [
-          "平博1X2急剧变盘(赔率变动0.130/概率变动1.7%)",
+          "平博1X2急剧变盘(赔率变动0.120/概率变动1.6%)",
           "内外盘显著背离/外盘领先",
-          "高风险场次(73分)"
+          "高风险场次(72分)"
         ],
-        "cached": false
+        "cached": true
       }
     },
     {
@@ -2747,7 +2762,7 @@
           "高风险场次(63分)",
           "高危诱盘共振"
         ],
-        "cached": false
+        "cached": true
       }
     },
     {
@@ -5381,7 +5396,7 @@
           "高风险场次(63分)",
           "高危诱盘共振"
         ],
-        "cached": false
+        "cached": true
       }
     },
     {
@@ -5487,7 +5502,7 @@
           {
             "line": 2.75,
             "over": 1.299,
-            "under": 3.47,
+            "under": 3.48,
             "over_prob": 72.8
           },
           {
@@ -8040,6 +8055,14 @@
           "平博中浅盘热门主胜@1.926(真实胜率50.3%，客观冷门率49.7%)",
           "竞彩比分 2:1、1:0、2:0 返还低于78%，慎追热门单比分"
         ]
+      },
+      "ai_attribution": {
+        "summary": "结论：**有基本面支撑**。尼斯前锋瓦希停赛，阿贝热尔等防线核心伤缺，且近期连败；摩纳哥阵容齐整状态火热，支持平博主胜降赔。\n\n价差提示：平博半球盘口稳健，竞彩大幅压低主胜仅代表买竞彩主胜负EV不划算。切勿凭价差盲目反买下盘，正路打出概率高。",
+        "source": "GEMINI联网(gemini-3.1-pro-preview)",
+        "reasons": [
+          "平博1X2急剧变盘(赔率变动0.120/概率变动1.2%)"
+        ],
+        "cached": false
       }
     },
     {
@@ -8571,6 +8594,14 @@
           "平博亚盘主线(-1.5)热门方高水(2.020)，穿盘阻力大",
           "竞彩比分 4:0、2:1、3:1 返还低于78%，慎追热门单比分"
         ]
+      },
+      "ai_attribution": {
+        "summary": "1) **基本面**：有支撑。里斯本头号射手苏亚雷斯停赛且刚输德比；圣克拉拉高居第4防守极佳，支持主队大胜受阻。\n2) **价差提示**：平博主胜微升且让1.5球处高水，竞彩主胜(1.19)极度压水，属严重负EV。结合平博升水与主队锋线折损，提示防范主队赢球输盘或平局冷门。",
+        "source": "GEMINI联网(gemini-3.1-pro-preview)",
+        "reasons": [
+          "平博1X2急剧变盘(赔率变动0.490/概率变动0.8%)"
+        ],
+        "cached": false
       }
     },
     {
@@ -9582,6 +9613,14 @@
           "平博亚盘主线(-2)热门方高水(2.070)，穿盘阻力大",
           "竞彩比分 5:0、1:1、3:0 返还低于78%，慎追热门单比分"
         ]
+      },
+      "ai_attribution": {
+        "summary": "1) 国米主力迪马尔科伤缺，左路存隐患；萨索洛核心贝拉尔迪停赛。国米伤停与超霸杯消耗对客胜赔率下调有一定支撑。\n2) 平博客胜虽下调，但维持主让2球深盘。因平博深盘稳健，竞彩让球仅代表热门方负EV，切勿凭价差盲目反买下盘，正路看好国米。",
+        "source": "GEMINI联网(gemini-3.1-pro-preview)",
+        "reasons": [
+          "平博1X2急剧变盘(赔率变动0.530/概率变动0.8%)"
+        ],
+        "cached": false
       }
     },
     {
@@ -12226,7 +12265,7 @@
           "高风险场次(69分)",
           "高危诱盘共振"
         ],
-        "cached": false
+        "cached": true
       }
     },
     {
@@ -13264,6 +13303,14 @@
           "平博中浅盘热门主胜@1.893(真实胜率51.1%，客观冷门率48.9%)",
           "竞彩比分 2:1、1:0、2:0 返还低于78%，慎追热门单比分"
         ]
+      },
+      "ai_attribution": {
+        "summary": "**结论：**\n\n1) **基本面**：客队斯特拉斯堡多名防线主力（如杜库雷等）伤停，且联赛至今0零封，防守隐患实质支撑了平博主胜降赔及胜率提升的异动。\n2) **价差提示**：平博半球盘水位稳健（1.901），竞彩大幅压低主胜（1.67）仅代表其主胜负EV（不划算）。因平博未现退盘或高水，切勿凭价差盲目反买下盘。",
+        "source": "GEMINI联网(gemini-3.1-pro-preview)",
+        "reasons": [
+          "平博1X2急剧变盘(赔率变动0.160/概率变动1.3%)"
+        ],
+        "cached": false
       }
     },
     {
