@@ -572,6 +572,93 @@ class TestAiAttribution(unittest.TestCase):
                 self.assertEqual(m1["ai_attribution"]["source"], "GEMINI联网(gemini-3.1-pro-preview)")
                 self.assertEqual(captured_payloads[0]["generationConfig"]["maxOutputTokens"], 8192)
 
+    def test_static_market_locks_cache_until_meaningful_move(self):
+        import json
+
+        def _make_match(pin_odds: list[float], ah_line: float) -> dict:
+            return {
+                "match_key": "周六010_主队_客队",
+                "match_num": "周六010",
+                "league": "英超",
+                "home": "主队",
+                "away": "客队",
+                "kickoff_str": "01-02 23:00",
+                "pinnacle_teams": "HomeFC vs AwayFC",
+                "1x2": {
+                    "pin_odds": pin_odds,
+                    "pin_delta_init": [0.10, 0.0, -0.08],
+                    "pin_delta_prev": [0.0, 0.0, 0.0],
+                    "pin_prob_delta_pct": [-1.5, 0.0, 0.5],
+                    "signals": [],
+                },
+                "handicap": {
+                    "goal_line": "-1",
+                    "pin_main_ah": {"line": ah_line, "home": 1.95, "away": 1.95},
+                    "ah_movement": {},
+                    "signals": [],
+                },
+                "totals": {"signals": []},
+                "correct_score": {"top_scores": []},
+                "risk": {"risk_score": 70, "risk_level": "高风险", "factors": []},
+            }
+
+        now_ts = 50000.0
+        gem_resp = {
+            "candidates": [{
+                "content": {"parts": [{"text": "二次变盘后的联网复核结论。"}]},
+                "groundingMetadata": {"webSearchQueries": ["HomeFC AwayFC team news"]},
+            }]
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "ai_cache.json"
+            base_cache = {
+                "周六010_主队_客队": {
+                    "ts": now_ts - 12 * 3600,
+                    "summary": "12小时前Gemini联网缓存",
+                    "source": "GEMINI联网(gemini-3.1-pro-preview)",
+                    "pin_odds": [2.10, 3.40, 12.00],
+                    "ah_line": -0.5,
+                }
+            }
+            cache_file.write_text(json.dumps(base_cache, ensure_ascii=False), encoding="utf-8")
+
+            with patch.dict(os.environ, {"GEMINI_API_KEY": "g-test", "AI_PRIMARY": "GEMINI"}, clear=False):
+                # 1) 12 小时后赔率未动、微动(<0.06)、或冷门高赔抖动(12.00->12.50，概率变动<1.5%) -> 全部复用缓存
+                for odds in (
+                    [2.10, 3.40, 12.00],
+                    [2.14, 3.40, 12.00],
+                    [2.10, 3.40, 12.50],
+                ):
+                    m = _make_match(odds, -0.5)
+                    with patch("ai_attribution._post_json", return_value=gem_resp) as mock_post:
+                        _, st = ai_attr.enrich_analyses_with_ai([m], cache_file, now_ts=now_ts)
+                    self.assertEqual(st["called"], 0, msg=f"unexpected call for odds={odds}")
+                    self.assertEqual(st["cached"], 1)
+                    self.assertTrue(m["ai_attribution"]["cached"])
+                    self.assertEqual(m["ai_attribution"]["summary"], "12小时前Gemini联网缓存")
+                    mock_post.assert_not_called()
+
+                # 2) 热门实质变盘 (2.10 -> 1.98，差值 0.12 >= 0.06 且隐含概率变动 2.89% >= 1.5%) -> 触发重刷
+                m_move = _make_match([1.98, 3.40, 12.00], -0.5)
+                with patch("ai_attribution._post_json", return_value=gem_resp) as mock_post:
+                    _, st_move = ai_attr.enrich_analyses_with_ai([m_move], cache_file, now_ts=now_ts)
+                self.assertEqual(st_move["called"], 1)
+                self.assertEqual(st_move["cached"], 0)
+                self.assertFalse(m_move["ai_attribution"]["cached"])
+                mock_post.assert_called_once()
+
+                # 3) 亚盘主线变盘 (-0.5 -> -0.75) -> 触发重刷
+                cache_file.write_text(json.dumps(base_cache, ensure_ascii=False), encoding="utf-8")
+                m_ah = _make_match([2.10, 3.40, 12.00], -0.75)
+                with patch("ai_attribution._post_json", return_value=gem_resp) as mock_post:
+                    _, st_ah = ai_attr.enrich_analyses_with_ai([m_ah], cache_file, now_ts=now_ts)
+                self.assertEqual(st_ah["called"], 1)
+                self.assertEqual(st_ah["cached"], 0)
+                self.assertFalse(m_ah["ai_attribution"]["cached"])
+                mock_post.assert_called_once()
+
+
 
 import settlement as stl
 

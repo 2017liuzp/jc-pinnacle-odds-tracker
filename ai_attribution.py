@@ -3,7 +3,7 @@
 
 设计原则：
 1. 严格按触发条件筛选（平博急剧变盘 / 亚盘升退盘 / 内外盘严重背离 / 高风险 >= 60 分），绝不全量调用；
-2. 内置 90 分钟与盘口变动冷却缓存（data/ai_cache.json），无新大幅异动时直接复用历史归因；
+2. 内置盘口变动冷却缓存（data/ai_cache.json），无新大幅异动（欧赔变动 >= 0.06 且隐含概率变动 >= 1.5%，或亚盘变盘）时直接复用历史归因；
 3. 优先使用阿里云百炼千问（DASHSCOPE_API_KEY + enable_search=True）联网检索首发/伤停/战意；
    未配置 DashScope 时可自动回退至 QINIU / DEEPSEEK / GEMINI / OPENAI 兼容接口（纯盘面归因）。
 """
@@ -90,14 +90,14 @@ def _needs_refresh(
     cached_entry: dict | None,
     analysis: dict,
     now_ts: float,
-    cooldown_min: int = 180,
+    cooldown_min: int = 0,
     gemini_available: bool = True,
     upgrade_retry_min: int = 60,
 ) -> bool:
     if not cached_entry or not cached_entry.get("summary"):
         return True
     age = now_ts - float(cached_entry.get("ts") or 0)
-    if age >= cooldown_min * 60:
+    if cooldown_min > 0 and age >= cooldown_min * 60:
         return True
     # 若旧缓存是未联网模式，10分钟后自动重新尝试联网检索升级
     if "未联网" in str(cached_entry.get("source") or "") and age >= 600:
@@ -111,12 +111,15 @@ def _needs_refresh(
         last_gem_fail = float(cached_entry.get("gemini_failed_ts") or 0)
         if last_gem_fail <= 0 or (now_ts - last_gem_fail) >= upgrade_retry_min * 60:
             return True
-    # 若在冷却期内平博又发生明显二次变盘，立即重新归因
+    # 仅当平博欧赔发生实质二次变盘（赔率变动 >= 0.06 且隐含概率变动 >= 1.5%，过滤高赔微幅噪音）或亚盘主线变盘时才重新归因
     old_pin = cached_entry.get("pin_odds") or []
     cur_pin = (analysis.get("1x2") or {}).get("pin_odds") or []
     if len(old_pin) == 3 and len(cur_pin) == 3:
-        if max(abs(cur_pin[i] - old_pin[i]) for i in range(3)) >= 0.05:
-            return True
+        for i in range(3):
+            o_val, c_val = float(old_pin[i] or 0), float(cur_pin[i] or 0)
+            if abs(c_val - o_val) >= 0.06 and o_val > 1.0 and c_val > 1.0:
+                if abs(1.0 / c_val - 1.0 / o_val) >= 0.015:
+                    return True
     old_line = cached_entry.get("ah_line")
     cur_line = ((analysis.get("handicap") or {}).get("pin_main_ah") or {}).get("line")
     if old_line is not None and cur_line is not None and old_line != cur_line:
@@ -496,10 +499,11 @@ def enrich_analyses_with_ai(
     """
     ref_ts = now_ts if now_ts is not None else time.time()
     limit = max_calls if max_calls is not None else max(0, min(6, int(_env("AI_ATTR_MAX_MATCHES", "4"))))
+    raw_cd = int(_env("AI_ATTR_COOLDOWN_MIN", "0"))
     eff_cooldown = (
         cooldown_minutes
         if cooldown_minutes is not None
-        else max(30, int(_env("AI_ATTR_COOLDOWN_MIN", "180")))
+        else (max(30, raw_cd) if raw_cd > 0 else 0)
     )
 
     cache: dict = {}
